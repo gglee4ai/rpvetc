@@ -2,6 +2,7 @@
 # Unit Conversion Functions
 # -------------------------------
 
+# NIST Guide to the SI, Appendix B.9
 F_to_C <- function(x) {
   (5 / 9) * (x - 32)
 }
@@ -19,19 +20,19 @@ dC_to_dF <- function(x) {
 }
 
 ksi_to_MPa <- function(x) {
-  x * 6.89476
+  x * 6.894757
 }
 
 MPa_to_ksi <- function(x) {
-  x / 6.89476
+  x / 6.894757
 }
 
 ftlb_to_J <- function(x) {
-  x * 1.35582
+  x * 1.355818
 }
 
 J_to_ftlb <- function(x) {
-  x / 1.35582
+  x / 1.355818
 }
 
 # -------------------------------
