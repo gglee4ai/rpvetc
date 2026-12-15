@@ -31,7 +31,7 @@ Guthrie_1982 <- function(Cu = NULL, Ni = NULL, fluence = NULL,
     x <- expand_vectors(Cu = Cu, Ni = Ni)
     cf <- ifelse(x$Cu == 0, -28.5,
                  -28.5 + 521 * x$Cu + 449 * x$Cu * tanh(0.277 * x$Ni / x$Cu))
-    if (output_unit == "Celsius") cf <- dF_to_dC(cf)
+    if (output_unit == "Celsius") cf <- unitconv$dF_to_dC(cf)
     if (output == "CF") return(unname(cf))
   }
 

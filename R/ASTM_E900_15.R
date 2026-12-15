@@ -92,7 +92,7 @@ ASTM_E900_15 <- function(product_form, # F, P, W
 
   # Convert input temperature unit
   if (temperature_unit == "Fahrenheit") {
-    temperature <- F_to_C(temperature)
+    temperature <- unitconv$F_to_C(temperature)
   }
 
   # Broadcast shorter vectors to match lengths
@@ -118,7 +118,7 @@ ASTM_E900_15 <- function(product_form, # F, P, W
 
   # Convert degF to degC if needed
   if (output_unit == "Fahrenheit") {
-    result <- dC_to_dF(result)
+    result <- unitconv$dC_to_dF(result)
   }
 
   # Return result with or without names

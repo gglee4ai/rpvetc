@@ -102,7 +102,7 @@ E900_15_flux <- function(product_form,
 
   # Convert input temperature unit
   if (temperature_unit == "Fahrenheit") {
-    temperature <- F_to_C(temperature)
+    temperature <- unitconv$F_to_C(temperature)
   }
 
   # Expand vectors
@@ -167,7 +167,7 @@ E900_15_flux <- function(product_form,
 
   # Convert degF to degC if needed
   if (output_unit == "Fahrenheit") {
-    result <- dC_to_dF(result)
+    result <- unitconv$dC_to_dF(result)
   }
 
   unname(result)

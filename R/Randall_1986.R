@@ -44,7 +44,7 @@ Randall_1986_Guthrie <- function(product_form, Cu = NULL, Ni = NULL,
     if (output == "FF") return(unname(ff))
   }
   value <- switch(output, TTS = cf * ff, CF = cf, SD = ifelse(weld, 28, 17))
-  if (output_unit == "Celsius") value <- dF_to_dC(value)
+  if (output_unit == "Celsius") value <- unitconv$dF_to_dC(value)
   unname(value)
 }
 
@@ -73,7 +73,7 @@ Randall_1986_Odette <- function(product_form, Cu = NULL, Ni = NULL,
     if (output == "FF") return(unname(ff))
   }
   value <- switch(output, TTS = cf * ff, CF = cf, SD = ifelse(weld, 27, 23))
-  if (output_unit == "Celsius") value <- dF_to_dC(value)
+  if (output_unit == "Celsius") value <- unitconv$dF_to_dC(value)
   unname(value)
 }
 

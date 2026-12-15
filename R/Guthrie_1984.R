@@ -57,6 +57,6 @@ Guthrie_1984 <- function(product_form, Cu = NULL, Ni = NULL, fluence = NULL,
   value <- switch(
     output, TTS = cf * ff, CF = cf, SD = ifelse(x$weld, 28.2, 17.2)
   )
-  if (output_unit == "Celsius") value <- dF_to_dC(value)
+  if (output_unit == "Celsius") value <- unitconv$dF_to_dC(value)
   unname(value)
 }

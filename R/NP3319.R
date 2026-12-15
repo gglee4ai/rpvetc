@@ -138,7 +138,7 @@ NP3319 <- function(product_form = NULL,
 
   # Convert degF to degC if needed
   if (output %in% c("TTS", "CF", "SD") && output_unit == "Celsius") {
-    result <- dF_to_dC(result)
+    result <- unitconv$dF_to_dC(result)
   }
 
   unname(result)

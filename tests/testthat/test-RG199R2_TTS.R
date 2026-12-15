@@ -116,7 +116,7 @@ test_that("RG199R2_P21 calculates margin using full pipeline", {
 test_that("RG199R2_P21 returns CF in both Celsius and Fahrenheit", {
   test_c <- RG199R2_P21(flu2, tts2, output_unit = "C")
   test_f <- RG199R2_P21(flu2, tts2, output_unit = "F")
-  expect_equal(round(test_c, 2), round(dF_to_dC(test_f), 2))
+  expect_equal(round(test_c, 2), round(unitconv$dF_to_dC(test_f), 2))
 })
 
 test_that("RG199R2_P11 SD is constant across fluence", {

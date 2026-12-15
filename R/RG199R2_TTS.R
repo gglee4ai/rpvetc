@@ -86,9 +86,9 @@ RG199R2_TTS <- function(cf = NULL, # for TTS, Margin
 
   # Apply unit conversion if needed
   if (input_unit == "Fahrenheit" && output_unit == "Celsius") {
-    result <- dF_to_dC(result)
+    result <- unitconv$dF_to_dC(result)
   } else if (input_unit == "Celsius" && output_unit == "Fahrenheit") {
-    result <- dC_to_dF(result)
+    result <- unitconv$dC_to_dF(result)
   }
 
   # Return result with or without names
@@ -186,7 +186,7 @@ RG199R2_P11 <- function(product_form,
 
   # Apply unit conversion if needed
   if (output_unit == "Celsius") {
-    result <- dF_to_dC(result)
+    result <- unitconv$dF_to_dC(result)
   }
 
   # Return result with or without names
@@ -402,7 +402,11 @@ RG199R2_P21 <- function(SV_flu, # A numeric vector of length 2 or more
   }
 
   # Temperature convert
-  SV_tts_degF <- if (SV_tts_unit == "Celsius") dC_to_dF(SV_tts) else SV_tts
+  SV_tts_degF <- if (SV_tts_unit == "Celsius") {
+    unitconv$dC_to_dF(SV_tts)
+  } else {
+    SV_tts
+  }
 
   # check product_form uniqueness
   if (output == "SD") {
@@ -421,7 +425,7 @@ RG199R2_P21 <- function(SV_flu, # A numeric vector of length 2 or more
 
   # Convert degF to degC if needed
   if (output_unit == "Celsius") {
-    result <- dF_to_dC(result)
+    result <- unitconv$dF_to_dC(result)
   }
 
   # Return result with or without names
