@@ -2,7 +2,7 @@
 % Please edit documentation in R/CR3391.R
 \name{CR3391}
 \alias{CR3391}
-\title{Guthrie's Model (NUREG/CR-3391) for Transition Temperature Shift (TTS) Calculation}
+\title{Guthrie's NUREG/CR-3391 plate and weld correlations}
 \usage{
 CR3391(
   product_form = NULL,
@@ -14,57 +14,33 @@ CR3391(
 )
 }
 \arguments{
-\item{product_form}{Character vector. One of \code{"B"}, \code{"F"}, \code{"P"}, or \code{"W"}.
-\code{"F"} (forgings) and \code{"P"} (plates) are treated as base metal (\code{"B"}).}
+\item{product_form}{Plate ("P", "B" or "F") or weld ("W").
+For FF only, omitting this argument retains the historical plate default.}
 
-\item{Cu}{Numeric vector. Copper content in weight percent (wt\%). Must be between 0 and 100.}
+\item{Cu, Ni}{Copper and nickel in weight percent, required for CF and TTS.}
 
-\item{Ni}{Numeric vector. Nickel content in weight percent (wt\%). Must be between 0 and 100.}
+\item{fluence}{Neutron fluence above 1 MeV in n/cm^2, for FF and TTS.}
 
-\item{fluence}{Numeric vector. Neutron fluence in n/cm².}
+\item{output}{Shift ("TTS"), chemistry factor ("CF"), dimensionless
+fluence factor ("FF"), or published residual standard deviation ("SD").}
 
-\item{output}{Character. One of:
-\itemize{
-\item \code{"TTS"} – Transition Temperature Shift
-\item \code{"CF"} – Chemistry Factor
-\item \code{"FF"} – Fluence Factor
-\item \code{"SD"} – Standard Deviation
-\item \code{"Margin"} – Regulatory Margin
-}}
-
-\item{output_unit}{Character. Unit of the output result. One of:
-\itemize{
-\item \code{"Celsius"} – Return results in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Return results in degrees Fahrenheit
-}}
+\item{output_unit}{Unit for TTS, CF and SD. SD is 17.2 degrees Fahrenheit
+for plate and 28.2 for weld. It is not a prediction interval.}
 }
 \value{
-A numeric vector of computed values for the selected \code{output}. For TTS, CF, and SD,
-the unit depends on \code{output_unit}. FF is unitless.
+A numeric vector. TTS, CF and SD default to degrees Celsius.
+FF is dimensionless.
 }
 \description{
-Computes the Transition Temperature Shift (TTS), Chemistry Factor (CF),
-Fluence Factor (FF), or Standard Deviation (SD) based on the embrittlement model
-described in NUREG/CR-3391 (1983).
-}
-\details{
-This model estimates radiation-induced embrittlement in reactor pressure vessel materials
-based on copper and nickel content and neutron fluence. It distinguishes between base and weld metals.
+Uses \code{\link[=Guthrie_1984]{Guthrie_1984()}} for the equations in NUREG/CR-3391, Vol. 2
+(April 1984), HEDL-12. Earlier implementations used the plate exponent
+for welds. Weld FF and TTS now use equation (5b).
 }
 \examples{
-# Compute TTS for base metal in Celsius
-CR3391(product_form = "B", Cu = 0.1, Ni = 0.6, fluence = 1e19, output = "TTS")
-
-# Compute CF for weld metal
-CR3391(product_form = "W", Cu = 0.2, Ni = 0.5, output = "CF")
-
-# Compute FF for fluence only
-CR3391(fluence = 1e19, output = "FF")
-
-# Compute SD for base metal
-CR3391(product_form = "B", output = "SD")
-
+CR3391("B", 0.1, 0.6, 1e19)
+CR3391(c("P", "W"), fluence = 1e18, output = "FF")
+CR3391(fluence = 1e18, output = "FF")
 }
 \seealso{
-\code{\link{NP3319}}, \code{\link{RG199R2_TTS}}
+\code{\link[=Guthrie_1984]{Guthrie_1984()}}, \code{\link[=NP3319]{NP3319()}}, \code{\link[=RG199R2_TTS]{RG199R2_TTS()}}
 }

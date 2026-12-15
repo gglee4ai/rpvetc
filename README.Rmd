@@ -84,7 +84,7 @@ RG199R2(fluence = 1e19, output = "FF")
 
 ## Model References
 - **Regulatory Guide 1.99 Rev. 2 (1988)**
-- **NUREG/CR-3391 (1983)**
+- **NUREG/CR-3391, Vol. 2 (April 1984)**
 - **ASTM E900-15e2 (2015)**
 - **MRP-462 (2021)**
 - **EPRI NP-3319 (1984)**
