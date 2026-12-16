@@ -1,5 +1,12 @@
 fNP3319 <- function(...) NP3319(..., output_unit = "F")
 
+test_that("검증된 SD가 없으면 임시값을 반환하지 않는다", {
+  expect_error(NP3319("B", output = "SD"), "SD")
+  expect_error(fNP3319(c("P", "W"), output = "SD"), "SD")
+  expect_equal(NP3319("W", fluence = 1e18, output = "FF"),
+               fNP3319("W", fluence = 1e18, output = "FF"))
+})
+
 ## 단일값 계산
 test_that("fluence를 입력하지 않는 경우", {
   test1 <- NP3319("B", 0.1, 0.6, 0)

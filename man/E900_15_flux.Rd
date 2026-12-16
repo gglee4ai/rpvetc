@@ -38,7 +38,8 @@ E900_15_flux(
 
 \item{fluence}{Numeric vector, neutron fluence in n/cm². Must be non-negative.}
 
-\item{flux}{Numeric vector, neutron flux in n/cm²/s. Must be positive.}
+\item{flux}{Finite neutron flux in n/cm²/s. The fractional powers of
+\code{log10(flux)} require flux above 1. TTS1 alone also accepts 1.}
 
 \item{output}{Character, specifying which property to compute. Must be one of:
 \itemize{

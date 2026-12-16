@@ -1,8 +1,7 @@
 #' Odette's Model (EPRI NP-3319) for Transition Temperature Shift (TTS) Calculation
 #'
 #' Computes the Transition Temperature Shift (TTS), Chemistry Factor (CF),
-#' Fluence Factor (FF), or Standard Deviation (SD) based on the embrittlement model
-#' described in EPRI NP-3319 (1984).
+#' or Fluence Factor (FF) using the model described in EPRI NP-3319 (1984).
 #'
 #' This model estimates radiation-induced embrittlement in reactor pressure vessel materials
 #' based on copper and nickel content and neutron fluence. It distinguishes between base and weld metals.
@@ -17,8 +16,6 @@
 #'     \item \code{"TTS"} – Transition Temperature Shift
 #'     \item \code{"CF"} – Chemistry Factor
 #'     \item \code{"FF"} – Fluence Factor
-#'     \item \code{"SD"} – Standard Deviation
-#'     \item \code{"Margin"} – Regulatory Margin
 #'   }
 #' @param output_unit Character. Unit of the output result. One of:
 #'   \itemize{
@@ -26,8 +23,7 @@
 #'     \item \code{"Fahrenheit"} – Return results in degrees Fahrenheit
 #'   }
 #'
-#' @return A numeric vector of computed values for the selected \code{output}. For TTS, CF, and SD,
-#'         the unit depends on \code{output_unit}. FF is unitless.
+#' @return A numeric vector. TTS and CF use \code{output_unit}. FF is unitless.
 #'
 #' @examples
 #' # Compute TTS in Celsius
@@ -48,20 +44,19 @@
 #'   output = "FF"
 #' )
 #'
-#' # Compute SD in Celsius
-#' NP3319(
-#'   product_form = "B", output = "SD", output_unit = "Celsius"
-#' )
-#'
 #' @seealso \code{\link{CR3391}}, \code{\link{RG199R2_TTS}}
 #' @export
 NP3319 <- function(product_form = NULL,
                    Cu = NULL,
                    Ni = NULL,
                    fluence = NULL,
-                   output = c("TTS", "CF", "FF", "SD"),
+                   output = c("TTS", "CF", "FF"),
                    output_unit = c("Celsius", "Fahrenheit")) {
   # Input requirement checks
+  if (identical(output, "SD")) {
+    stop("NP3319 does not support 'SD'. No verified SD is available.",
+         call. = FALSE)
+  }
   output <- match.arg(output, several.ok = FALSE)
   output_unit <- match.arg(output_unit, several.ok = FALSE)
 
@@ -71,9 +66,6 @@ NP3319 <- function(product_form = NULL,
   }
   if (output %in% c("TTS", "FF") && (is.null(product_form) || is.null(fluence))) {
     stop("For 'TTS' or 'FF' calculation, both 'product_form' and 'fluence' must be provided.")
-  }
-  if (output == "SD" && is.null(product_form)) {
-    stop("For 'SD' calculation, 'product_form' must be provided.")
   }
 
   # Standardize product_form
@@ -123,21 +115,15 @@ NP3319 <- function(product_form = NULL,
     cf * ff
   }
 
-  # SD placeholder
-  calc_sd <- function(pf) {
-    rep(1, length(pf)) # Placeholder (no source SD)
-  }
-
   # Output calculation
   result <- switch(output,
     "CF" = calc_cf(pf, cu, ni),
     "FF" = calc_ff(pf, fl),
-    "TTS" = calc_tts(pf, cu, ni, fl),
-    "SD" = calc_sd(pf)
+    "TTS" = calc_tts(pf, cu, ni, fl)
   )
 
   # Convert degF to degC if needed
-  if (output %in% c("TTS", "CF", "SD") && output_unit == "Celsius") {
+  if (output != "FF" && output_unit == "Celsius") {
     result <- unitconv$dF_to_dC(result)
   }
 

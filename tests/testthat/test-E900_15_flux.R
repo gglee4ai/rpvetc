@@ -3,6 +3,22 @@ test_that("TTS (total) is correctly computed for plate (P) with given flux", {
   expect_equal(round(test1, 2), c(31.81))
 })
 
+test_that("flux is checked before taking fractional powers of its logarithm", {
+  predict_flux <- function(flux, output = "TTS") {
+    E900_15_flux("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, flux,
+                 output = output)
+  }
+  for (flux in c(-1, 0, 0.5, Inf, NA_real_)) {
+    expect_error(predict_flux(flux), "flux")
+  }
+  expect_error(predict_flux(c(1e13, 0)), "flux")
+  expect_error(predict_flux(numeric()), "flux")
+  for (output in c("TTS", "TTS2", "SD")) {
+    expect_error(predict_flux(1, output), "flux")
+  }
+  expect_equal(predict_flux(1, "TTS1"), 0)
+})
+
 test_that("TTS1 component is correctly computed with flux input", {
   test1 <- E900_15_flux("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13, output = "TTS1")
   expect_equal(round(test1, 2), c(9.39))

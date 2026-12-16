@@ -84,11 +84,12 @@ RG199R2_TTS <- function(cf = NULL, # for TTS, Margin
     "Margin" = rg199r2_margin(cf, fl, sd)
   )
 
-  # Apply unit conversion if needed
-  if (input_unit == "Fahrenheit" && output_unit == "Celsius") {
-    result <- unitconv$dF_to_dC(result)
-  } else if (input_unit == "Celsius" && output_unit == "Fahrenheit") {
-    result <- unitconv$dC_to_dF(result)
+  if (output != "FF" && input_unit != output_unit) {
+    result <- if (output_unit == "Celsius") {
+      unitconv$dF_to_dC(result)
+    } else {
+      unitconv$dC_to_dF(result)
+    }
   }
 
   # Return result with or without names

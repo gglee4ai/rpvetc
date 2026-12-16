@@ -21,7 +21,8 @@
 #' @param P Numeric vector, phosphorus content in weight percent (wt%). Used in both TTS1 and TTS2 calculations.
 #' @param temperature Numeric vector, reactor operating temperature. Unit is defined by \code{temperature_unit}.
 #' @param fluence Numeric vector, neutron fluence in n/cm². Must be non-negative.
-#' @param flux Numeric vector, neutron flux in n/cm²/s. Must be positive.
+#' @param flux Finite neutron flux in n/cm²/s. The fractional powers of
+#'   \code{log10(flux)} require flux above 1. TTS1 alone also accepts 1.
 #' @param output Character, specifying which property to compute. Must be one of:
 #'   \itemize{
 #'     \item \code{"TTS"} – Total Transition Temperature Shift (TTS1 + TTS2)
@@ -98,7 +99,13 @@ E900_15_flux <- function(product_form,
   stopifnot(is.numeric(P), all(P >= 0 & P <= 100))
   stopifnot(is.numeric(temperature), all(temperature >= -273.15))
   stopifnot(is.numeric(fluence), all(fluence >= 0))
-  stopifnot(is.numeric(flux), all(flux >= 0))
+  if (!is.numeric(flux) || length(flux) == 0L || any(!is.finite(flux)) ||
+      any(flux < 1)) {
+    stop("'flux' must be finite and at least 1 n/cm^2/s.", call. = FALSE)
+  }
+  if (output != "TTS1" && any(flux == 1)) {
+    stop("'flux' must exceed 1 n/cm^2/s for TTS2, TTS and SD.", call. = FALSE)
+  }
 
   # Convert input temperature unit
   if (temperature_unit == "Fahrenheit") {

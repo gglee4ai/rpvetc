@@ -23,6 +23,24 @@ test_that("RG199R2_TTS returns FF output as 1", {
   expect_equal(round(test1, 2), c(1))
 })
 
+test_that("FF is invariant to temperature units while Margin is converted", {
+  fluence <- c(low = 1e18, reference = 1e19)
+  ff <- c(low = 0.1^0.38, reference = 1)
+  for (input in c("C", "F")) {
+    for (output in c("C", "F")) {
+      expect_equal(
+        RG199R2_TTS(fluence = fluence, output = "FF", input_unit = input,
+                    output_unit = output, use_names = TRUE),
+        ff
+      )
+    }
+  }
+  expect_equal(
+    RG199R2_TTS(36, 1e19, 9, "Margin", output_unit = "C", input_unit = "F"),
+    10
+  )
+})
+
 test_that("RG199R2_TTS returns expected margin value", {
   test1 <- RG199R2_TTS(20, 1e19, 8, output = "Margin")
   expect_equal(round(test1, 2), c(16))

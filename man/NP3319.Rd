@@ -9,7 +9,7 @@ NP3319(
   Cu = NULL,
   Ni = NULL,
   fluence = NULL,
-  output = c("TTS", "CF", "FF", "SD"),
+  output = c("TTS", "CF", "FF"),
   output_unit = c("Celsius", "Fahrenheit")
 )
 }
@@ -28,8 +28,6 @@ NP3319(
 \item \code{"TTS"} – Transition Temperature Shift
 \item \code{"CF"} – Chemistry Factor
 \item \code{"FF"} – Fluence Factor
-\item \code{"SD"} – Standard Deviation
-\item \code{"Margin"} – Regulatory Margin
 }}
 
 \item{output_unit}{Character. Unit of the output result. One of:
@@ -39,13 +37,11 @@ NP3319(
 }}
 }
 \value{
-A numeric vector of computed values for the selected \code{output}. For TTS, CF, and SD,
-the unit depends on \code{output_unit}. FF is unitless.
+A numeric vector. TTS and CF use \code{output_unit}. FF is unitless.
 }
 \description{
 Computes the Transition Temperature Shift (TTS), Chemistry Factor (CF),
-Fluence Factor (FF), or Standard Deviation (SD) based on the embrittlement model
-described in EPRI NP-3319 (1984).
+or Fluence Factor (FF) using the model described in EPRI NP-3319 (1984).
 }
 \details{
 This model estimates radiation-induced embrittlement in reactor pressure vessel materials
@@ -68,11 +64,6 @@ NP3319(
 NP3319(
   product_form = "F", fluence = 1e19,
   output = "FF"
-)
-
-# Compute SD in Celsius
-NP3319(
-  product_form = "B", output = "SD", output_unit = "Celsius"
 )
 
 }
