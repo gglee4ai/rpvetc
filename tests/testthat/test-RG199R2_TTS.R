@@ -51,6 +51,16 @@ test_that("RG199R2_P11 computes Chemistry Factor for B and W", {
   expect_equal(round(test1, 2), c(65, 97))
 })
 
+test_that("RG199R2_P11 matches the corrected CFs in Tables 1 and 2", {
+  cf <- RG199R2_P11(
+    product_form = c("W", "B", "B"),
+    Cu = c(0.07, 0.11, 0.21),
+    Ni = c(1.00, 0.60, 1.20),
+    output_unit = "Fahrenheit"
+  )
+  expect_equal(cf, c(95, 74, 174))
+})
+
 test_that("RG199R2_P11 returns SD for all product forms", {
   test1 <- RG199R2_P11(c("B", "F", "P", "W"), output = "SD", output_unit = "F")
   expect_equal(round(test1, 2), c(17, 17, 17, 28))
