@@ -2,7 +2,7 @@
 % Please edit documentation in R/MRP462_2021.R
 \name{MRP462_2021}
 \alias{MRP462_2021}
-\title{MRP-462 (2021) E900-Flux transition temperature shift}
+\title{MRP-462 (2021) E900-Flux transition temperature shift and standard deviation}
 \usage{
 MRP462_2021(
   product_form,
@@ -13,7 +13,7 @@ MRP462_2021(
   temperature,
   fluence,
   flux,
-  output = c("TTS", "TTS1", "TTS2"),
+  output = c("TTS", "TTS1", "TTS2", "SD"),
   output_unit = c("Celsius", "Fahrenheit"),
   temperature_unit = c("Celsius", "Fahrenheit")
 )
@@ -27,11 +27,12 @@ MRP462_2021(
 
 \item{fluence}{Neutron fluence in n/cm^2.}
 
-\item{flux}{Neutron flux in n/cm^2/s. Must exceed 1 for TTS and TTS1.
+\item{flux}{Neutron flux in n/cm^2/s. Must exceed 1 for TTS, TTS1 and SD.
 TTS2 also permits 1.}
 
 \item{output}{Total shift ("TTS"), copper term before multiplication by
-effective Cu ("TTS1"), or matrix damage term ("TTS2").}
+effective Cu ("TTS1"), matrix damage term ("TTS2") or standard
+deviation of the total shift ("SD").}
 
 \item{output_unit}{Temperature difference scale for all outputs.
 Select "Fahrenheit" for the terms before the printed 5/9 conversion.}
@@ -43,18 +44,26 @@ A numeric vector. With a common output unit, the total is
 \code{pmax(pmin(Cu, 0.30) - 0.046, 0) * TTS1 + TTS2}.
 }
 \description{
-Implements Appendix B, Eq. B-5a, with the report's term numbering.
+Implements Appendix B, Eqs. B-5a and B-5b, with the report's term numbering.
 }
 \details{
-\code{\link[=E900_15_flux]{E900_15_flux()}} labels matrix damage TTS1 and includes the
-copper multiplier in its TTS2. The total shift is the same.
+Eq. B-5b uses \code{SD = C * TTS^D} with total TTS in Celsius.
+Both coefficients depend on product form. Only the resulting SD
+is converted to Fahrenheit when requested.
+
+\code{\link[=E900_15_flux]{E900_15_flux()}} labels matrix damage TTS1 and includes the copper
+multiplier in its TTS2. Both functions give the same total shift and SD.
 }
 \examples{
 MRP462_2021("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13)
+MRP462_2021(
+  c("F", "P", "W"), 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13,
+  output = "SD"
+)
 MRP462_2021("W", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13,
   output = "TTS1", output_unit = "Fahrenheit"
 )
 }
 \references{
-EPRI MRP-462 (2021), Appendix B, Equation B-5a.
+EPRI MRP-462 (2021), Appendix B, p. B-17, Eqs. B-5a and B-5b.
 }

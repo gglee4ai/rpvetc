@@ -55,10 +55,20 @@ output `TTS2` includes the copper multiplier on the report’s TTS₁ term.
 Both outputs include the temperature difference conversion for the
 requested unit. Their sum gives `TTS`.
 
+All three E900 functions select coefficients by product code. When
+reproducing older `E900_15_flux()` results, check the levels of any
+`product_form` factor. Earlier versions used its integer codes, so
+reordering or dropping levels could change the selected coefficients.
+This also affected direct calls to the internal PLOTTER helpers.
+
 For `MRP462_2021()`, combine the two outputs in the same unit as
 `TTS = pmax(pmin(Cu, 0.30) - 0.046, 0) * TTS1 + TTS2`. Use
 `output_unit = "Fahrenheit"` to inspect the terms before the 5/9
 conversion in Eq. B-5a.
+
+Both `MRP462_2021()` and `E900_15_flux()` support `output = "SD"`. They
+apply Eq. B-5b (p. B-17) to the total shift in Celsius and convert the
+resulting standard deviation to the requested output unit.
 
 ## Installation
 

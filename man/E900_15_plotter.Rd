@@ -2,7 +2,7 @@
 % Please edit documentation in R/E900_15_plotter.R
 \name{E900_15_plotter}
 \alias{E900_15_plotter}
-\title{ASTM E900-15 (2015) Transition Temperature Shift (TTS) and Standard Deviation Calculation}
+\title{E900-15 transition temperature shift from the PLOTTER spreadsheet}
 \usage{
 E900_15_plotter(
   product_form,
@@ -19,76 +19,49 @@ E900_15_plotter(
 )
 }
 \arguments{
-\item{product_form}{Character vector, specifying the product form. Must be one of:
-\itemize{
-\item \code{"F"} – Forgings
-\item \code{"P"} – Plate
-\item \code{"W"} – Weld metal
-}}
+\item{product_form}{Forging ("F"), plate ("P") or weld ("W").
+Character vectors and factors are matched by product code.}
 
-\item{Cu}{Numeric vector, copper content in weight percent (wt\%). Used in TTS2 calculation.}
+\item{Cu, Ni, Mn, P}{Element contents in wt\%.}
 
-\item{Ni}{Numeric vector, nickel content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{temperature}{Finite irradiation temperature in \code{temperature_unit}.
+The model raises the Fahrenheit temperature ratio to fractional
+powers and requires a temperature above 0 degrees Fahrenheit.}
 
-\item{Mn}{Numeric vector, manganese content in weight percent (wt\%). Used in TTS1 calculation.}
+\item{fluence}{Finite, non-negative neutron fluence above 1 MeV in n/cm^2.}
 
-\item{P}{Numeric vector, phosphorus content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{output}{Total shift ("TTS"), matrix damage ("TTS1"), copper
+contribution ("TTS2") or standard deviation of the shift ("SD").}
 
-\item{temperature}{Numeric vector, reactor operating temperature. Unit is defined by \code{temperature_unit}.}
+\item{output_unit}{Unit for the returned temperature difference.}
 
-\item{fluence}{Numeric vector, neutron fluence in n/cm². Must be non-negative.}
+\item{temperature_unit}{Input temperature unit, independent of output.}
 
-\item{output}{Character, specifying which property to compute. Must be one of:
-\itemize{
-\item \code{"TTS"} – Total Transition Temperature Shift (TTS1 + TTS2)
-\item \code{"TTS1"} – First component of TTS
-\item \code{"TTS2"} – Second component of TTS
-\item \code{"SD"} – Standard deviation of the TTS estimation
-}}
-
-\item{output_unit}{Character, specifying the unit of the returned value. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Return values in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Return values in degrees Fahrenheit
-}}
-
-\item{temperature_unit}{Character, specifying the unit of the \code{temperature} input. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Input temperature is in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Input temperature is in degrees Fahrenheit
-}}
-
-\item{use_names}{Logical. If \code{TRUE}, result vector retains names (if any). Default is \code{FALSE}.}
+\item{use_names}{Keep names on the result when available.}
 }
 \value{
-A numeric vector of TTS, TTS1, TTS2, or SD in degrees Celsius or Fahrenheit, depending on the specified \code{output_unit}.
+A numeric vector. Scalars expand to the common input length.
 }
 \description{
-Computes either the Transition Temperature Shift (TTS) components (TTS1, TTS2) or
-the Standard Deviation (SD), based on the PLOTTER VBA module developed by Mark Kirk.
+This deprecated function reproduces the legacy VBA calculation.
+Use \code{\link[=ASTM_E900_15]{ASTM_E900_15()}} for the coefficients printed in the standard.
 }
 \details{
-This function is deprecated. Use \code{ASTM_E900_15()} instead.
-
-The model is described in ASTM E900-15e2 (2015) and is applicable to RPV steels exposed to neutron irradiation.
-TTS1 primarily reflects matrix damage and is influenced by Ni, Mn, P, and temperature. TTS2 captures
-precipitation hardening and is governed by Cu, Ni, and P.
+PLOTTER uses fluence in n/cm^2 with a TTS1 coefficient of
+\code{3.593e-10}. The rounded coefficient gives slightly different TTS1,
+TTS and SD values from \code{\link[=ASTM_E900_15]{ASTM_E900_15()}}. The copper term starts at
+\code{4.5e16} n/cm^2, equivalent to \code{4.5e20} n/m^2 in the standard.
 }
 \examples{
-# Compute total TTS in Celsius
-E900_15_plotter("P", 0.2, 0.18, 1.36, 0.012, 290, 2.5e18, output = "TTS")
-
-# Compute TTS1 in Fahrenheit with input temperature also in Fahrenheit
-E900_15_plotter("F", 0.15, 0.2, 1.4, 0.01, 570, 1e19,
-  output = "TTS1", output_unit = "Fahrenheit", temperature_unit = "Fahrenheit"
+E900_15_plotter("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18)
+E900_15_plotter(
+  c("F", "P", "W"), 0.2, 0.18, 1.36, 0.012, 290, 1e19,
+  output = "SD", use_names = TRUE
 )
-
-# Compute SD in Celsius (default temperature input assumed in Celsius)
-E900_15_plotter("W", 0.25, 0.3, 1.5, 0.015, 275, 5e18,
-  output = "SD", output_unit = "Celsius"
-)
-
+}
+\references{
+Mark Kirk, E900-15 PLOTTER spreadsheet, VBA module.
 }
 \seealso{
-\code{\link{E900_15_flux}} for flux-dependent modeling
+\code{\link[=ASTM_E900_15]{ASTM_E900_15()}}, \code{\link[=E900_15_flux]{E900_15_flux()}}
 }

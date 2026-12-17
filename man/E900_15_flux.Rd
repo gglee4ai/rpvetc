@@ -2,7 +2,7 @@
 % Please edit documentation in R/E900_15_flux.R
 \name{E900_15_flux}
 \alias{E900_15_flux}
-\title{ASTM E900-15e2 with MRP-462 (2021): Flux-Adjusted Transition Temperature Shift (TTS) Model}
+\title{E900-Flux transition temperature shift with E900-15 term ordering}
 \usage{
 E900_15_flux(
   product_form,
@@ -19,90 +19,55 @@ E900_15_flux(
 )
 }
 \arguments{
-\item{product_form}{Character vector, specifying the product form. Must be one of:
-\itemize{
-\item \code{"F"} – Forgings
-\item \code{"P"} – Plate
-\item \code{"W"} – Weld metal
-}}
+\item{product_form}{Forging ("F"), plate ("P") or weld ("W").
+Character vectors and factors are matched by product code.}
 
-\item{Cu}{Numeric vector, copper content in weight percent (wt\%). Used in TTS2 calculation.}
+\item{Cu, Ni, Mn, P}{Element contents in wt\%.}
 
-\item{Ni}{Numeric vector, nickel content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{temperature}{Finite irradiation temperature in \code{temperature_unit}.
+The model raises the Fahrenheit temperature ratio to fractional
+powers and requires a temperature above 0 degrees Fahrenheit.}
 
-\item{Mn}{Numeric vector, manganese content in weight percent (wt\%). Used in TTS1 calculation.}
+\item{fluence}{Finite, non-negative neutron fluence above 1 MeV in n/cm^2.}
 
-\item{P}{Numeric vector, phosphorus content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{flux}{Finite neutron flux in n/cm^2/s. Must exceed 1 for TTS,
+TTS2 and SD. TTS1 alone also permits 1.}
 
-\item{temperature}{Numeric vector, reactor operating temperature. Unit is defined by \code{temperature_unit}.}
+\item{output}{Total shift ("TTS"), matrix damage ("TTS1"), copper
+contribution ("TTS2") or standard deviation of the shift ("SD").}
 
-\item{fluence}{Numeric vector, neutron fluence in n/cm². Must be non-negative.}
+\item{output_unit}{Unit for the returned temperature difference.}
 
-\item{flux}{Finite neutron flux in n/cm²/s. The fractional powers of
-\code{log10(flux)} require flux above 1. TTS1 alone also accepts 1.}
-
-\item{output}{Character, specifying which property to compute. Must be one of:
-\itemize{
-\item \code{"TTS"} – Total Transition Temperature Shift (TTS1 + TTS2)
-\item \code{"TTS1"} – First component of TTS, including flux effects
-\item \code{"TTS2"} – Second component of TTS, including flux effects
-\item \code{"SD"} – Standard deviation of the TTS estimation
-}}
-
-\item{output_unit}{Character, specifying the unit of the returned value. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Return values in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Return values in degrees Fahrenheit
-}}
-
-\item{temperature_unit}{Character, specifying the unit of the \code{temperature} input. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Input temperature is in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Input temperature is in degrees Fahrenheit
-}}
+\item{temperature_unit}{Input temperature unit, independent of output.}
 }
 \value{
-A numeric vector representing the computed result based on the selected \code{output},
-expressed in the unit specified by \code{output_unit}.
+A numeric vector in \code{output_unit}. Scalars expand to the common
+input length.
 }
 \description{
-Computes the Transition Temperature Shift (TTS) components (TTS1, TTS2) or Standard Deviation (SD)
-based on the ASTM E900-15e2 embrittlement model, modified by MRP-462 (2021) to incorporate
-neutron flux effects.
+Uses the two terms in MRP-462, Appendix B, Eq. B-5a. Here TTS1 is
+matrix damage and TTS2 includes the effective copper multiplier.
+The report uses the reverse numbering. See \code{\link[=MRP462_2021]{MRP462_2021()}}.
 }
 \details{
-This function estimates radiation-induced embrittlement in reactor pressure vessel (RPV) materials
-by considering neutron fluence, neutron flux, chemical composition, and temperature.
-The MRP-462 model introduces flux-sensitive adjustments to improve the prediction accuracy,
-especially for high-flux irradiation environments.
+TTS is the sum of TTS1 and TTS2. Effective copper is
+\code{pmax(pmin(Cu, 0.30) - 0.046, 0)}. SD uses the same Eq. B-5b
+calculation as \code{\link[=MRP462_2021]{MRP462_2021()}}, with total TTS in Celsius.
 
-This model builds on ASTM E900-15e2 by incorporating neutron flux as an additional variable in the embrittlement
-prediction equations. The effect of flux is applied to both TTS1 and TTS2 components to account for dynamic
-irradiation conditions in modern nuclear plants.
+Earlier versions indexed coefficients by the integer codes of a
+factor. If levels differed from F, P, W, a different product's
+coefficients could be selected. Product labels now determine the fit.
 }
 \examples{
-# Example 1: Compute total TTS in Celsius with flux effect
-E900_15_flux("P",
-  Cu = 0.2, Ni = 0.18, Mn = 1.36, P = 0.012,
-  temperature = 290, fluence = 2.5e18, flux = 1e13,
-  output = "TTS", output_unit = "Celsius"
+E900_15_flux("P", 0.2, 0.18, 1.36, 0.012, 290, 2.5e18, 1e13)
+E900_15_flux(
+  c("F", "P", "W"), 0.2, 0.18, 1.36, 0.012, 554, 1e19, 1e13,
+  output = "SD", temperature_unit = "F"
 )
-
-# Example 2: Compute TTS1 in Fahrenheit with input temperature in Fahrenheit
-E900_15_flux("F",
-  Cu = 0.15, Ni = 0.2, Mn = 1.4, P = 0.01,
-  temperature = 570, fluence = 1e19, flux = 5e12,
-  output = "TTS1", output_unit = "Fahrenheit", temperature_unit = "Fahrenheit"
-)
-
-# Example 3: Compute SD in Celsius
-E900_15_flux("W",
-  Cu = 0.25, Ni = 0.3, Mn = 1.5, P = 0.015,
-  temperature = 275, fluence = 5e18, flux = 2e13,
-  output = "SD", output_unit = "Celsius"
-)
-
+}
+\references{
+EPRI MRP-462 (2021), Appendix B, p. B-17, Eqs. B-5a and B-5b.
 }
 \seealso{
-\code{\link{ASTM_E900_15}} for the base model without flux correction
+\code{\link[=ASTM_E900_15]{ASTM_E900_15()}}, \code{\link[=MRP462_2021]{MRP462_2021()}}
 }

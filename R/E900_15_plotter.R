@@ -1,202 +1,87 @@
-#' ASTM E900-15 (2015) Transition Temperature Shift (TTS) and Standard Deviation Calculation
+#' E900-15 transition temperature shift from the PLOTTER spreadsheet
 #'
-#' Computes either the Transition Temperature Shift (TTS) components (TTS1, TTS2) or
-#' the Standard Deviation (SD), based on the PLOTTER VBA module developed by Mark Kirk.
+#' This deprecated function reproduces the legacy VBA calculation.
+#' Use [ASTM_E900_15()] for the coefficients printed in the standard.
 #'
-#' This function is deprecated. Use `ASTM_E900_15()` instead.
-#'
-#' @param product_form Character vector, specifying the product form. Must be one of:
-#'   \itemize{
-#'     \item \code{"F"} – Forgings
-#'     \item \code{"P"} – Plate
-#'     \item \code{"W"} – Weld metal
-#'   }
-#' @param Cu Numeric vector, copper content in weight percent (wt%). Used in TTS2 calculation.
-#' @param Ni Numeric vector, nickel content in weight percent (wt%). Used in both TTS1 and TTS2 calculations.
-#' @param Mn Numeric vector, manganese content in weight percent (wt%). Used in TTS1 calculation.
-#' @param P Numeric vector, phosphorus content in weight percent (wt%). Used in both TTS1 and TTS2 calculations.
-#' @param temperature Numeric vector, reactor operating temperature. Unit is defined by \code{temperature_unit}.
-#' @param fluence Numeric vector, neutron fluence in n/cm². Must be non-negative.
-#' @param output Character, specifying which property to compute. Must be one of:
-#'   \itemize{
-#'     \item \code{"TTS"} – Total Transition Temperature Shift (TTS1 + TTS2)
-#'     \item \code{"TTS1"} – First component of TTS
-#'     \item \code{"TTS2"} – Second component of TTS
-#'     \item \code{"SD"} – Standard deviation of the TTS estimation
-#'   }
-#' @param output_unit Character, specifying the unit of the returned value. Must be one of:
-#'   \itemize{
-#'     \item \code{"Celsius"} – Return values in degrees Celsius (default)
-#'     \item \code{"Fahrenheit"} – Return values in degrees Fahrenheit
-#'   }
-#' @param temperature_unit Character, specifying the unit of the \code{temperature} input. Must be one of:
-#'   \itemize{
-#'     \item \code{"Celsius"} – Input temperature is in degrees Celsius (default)
-#'     \item \code{"Fahrenheit"} – Input temperature is in degrees Fahrenheit
-#'   }
-#' @param use_names Logical. If \code{TRUE}, result vector retains names (if any). Default is \code{FALSE}.
-#'
-#' @return A numeric vector of TTS, TTS1, TTS2, or SD in degrees Celsius or Fahrenheit, depending on the specified \code{output_unit}.
-#'
-#' @details
-#' The model is described in ASTM E900-15e2 (2015) and is applicable to RPV steels exposed to neutron irradiation.
-#' TTS1 primarily reflects matrix damage and is influenced by Ni, Mn, P, and temperature. TTS2 captures
-#' precipitation hardening and is governed by Cu, Ni, and P.
-#'
+#' @inheritParams ASTM_E900_15
+#' @inherit ASTM_E900_15 return
+#' @details PLOTTER uses fluence in n/cm^2 with a TTS1 coefficient of
+#'   `3.593e-10`. The rounded coefficient gives slightly different TTS1,
+#'   TTS and SD values from [ASTM_E900_15()]. The copper term starts at
+#'   `4.5e16` n/cm^2, equivalent to `4.5e20` n/m^2 in the standard.
+#' @references Mark Kirk, E900-15 PLOTTER spreadsheet, VBA module.
+#' @seealso [ASTM_E900_15()], [E900_15_flux()]
 #' @examples
-#' # Compute total TTS in Celsius
-#' E900_15_plotter("P", 0.2, 0.18, 1.36, 0.012, 290, 2.5e18, output = "TTS")
-#'
-#' # Compute TTS1 in Fahrenheit with input temperature also in Fahrenheit
-#' E900_15_plotter("F", 0.15, 0.2, 1.4, 0.01, 570, 1e19,
-#'   output = "TTS1", output_unit = "Fahrenheit", temperature_unit = "Fahrenheit"
+#' E900_15_plotter("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18)
+#' E900_15_plotter(
+#'   c("F", "P", "W"), 0.2, 0.18, 1.36, 0.012, 290, 1e19,
+#'   output = "SD", use_names = TRUE
 #' )
-#'
-#' # Compute SD in Celsius (default temperature input assumed in Celsius)
-#' E900_15_plotter("W", 0.25, 0.3, 1.5, 0.015, 275, 5e18,
-#'   output = "SD", output_unit = "Celsius"
-#' )
-#'
-#' @seealso
-#'   \code{\link{E900_15_flux}} for flux-dependent modeling
 #' @export
-E900_15_plotter <- function(product_form,
-                    Cu,
-                    Ni,
-                    Mn,
-                    P,
-                    temperature,
-                    fluence,
-                    output = c("TTS", "TTS1", "TTS2", "SD"),
-                    output_unit = c("Celsius", "Fahrenheit"),
-                    temperature_unit = c("Celsius", "Fahrenheit"),
-                    use_names = FALSE) {
-
-  # Match and validate input arguments
-  output <- match.arg(output, several.ok = FALSE)
-  output_unit <- match.arg(output_unit, several.ok = FALSE)
-  temperature_unit <- match.arg(temperature_unit, several.ok = FALSE)
-
-  # Check product_form
-  product_form <- as.character(product_form) # for factor
-  if (any(!product_form %in% c("F", "P", "W"))) {
-    stop("Invalid 'product_form'. Must be one of: 'F', 'P', or 'W'.")
-  }
-
-  # Check numeric validity
-  stopifnot(is.numeric(Cu), all(Cu >= 0 & Cu <= 100))
-  stopifnot(is.numeric(Ni), all(Ni >= 0 & Ni <= 100))
-  stopifnot(is.numeric(Mn), all(Mn >= 0 & Mn <= 100))
-  stopifnot(is.numeric(P), all(P >= 0 & P <= 100))
-  stopifnot(is.numeric(temperature), all(temperature >= -273.15))
-  stopifnot(is.numeric(fluence), all(fluence >= 0))
-
-  # Convert input temperature unit
-  if (temperature_unit == "Fahrenheit") {
-    temperature <- unitconv$F_to_C(temperature)
-  }
-
-  # Broadcast shorter vectors to match lengths
-  expanded <- expand_vectors(product_form, Cu, Ni, Mn, P, temperature, fluence)
-  pf <- expanded[[1]]
-  cu <- expanded[[2]]
-  ni <- expanded[[3]]
-  mn <- expanded[[4]]
-  ps <- expanded[[5]]
-  tc <- expanded[[6]]
-  fl <- expanded[[7]]
-
-  # Compute selected output
-  result <- switch(output,
-    "TTS1" = e900_15_plotter_tts1(pf, ni, mn, ps, tc, fl),
-    "TTS2" = e900_15_plotter_tts2(pf, cu, ni, ps, tc, fl),
-    "TTS" = e900_15_plotter_tts(pf, cu, ni, mn, ps, tc, fl),
-    "SD" = {
-      tts <- e900_15_plotter_tts(pf, cu, ni, mn, ps, tc, fl)
-      e900_15_plotter_sd(pf, tts)
-    }
+E900_15_plotter <- function(product_form, Cu, Ni, Mn, P, temperature, fluence,
+                            output = c("TTS", "TTS1", "TTS2", "SD"),
+                            output_unit = c("Celsius", "Fahrenheit"),
+                            temperature_unit = c("Celsius", "Fahrenheit"),
+                            use_names = FALSE) {
+  output <- match.arg(output)
+  output_unit <- match.arg(output_unit)
+  temperature_unit <- match.arg(temperature_unit)
+  x <- e900_inputs(
+    product_form, Cu, Ni, Mn, P, temperature, fluence, temperature_unit
   )
 
-  # Convert degF to degC if needed
-  if (output_unit == "Fahrenheit") {
-    result <- unitconv$dC_to_dF(result)
-  }
-
-  # Return result with or without names
+  result <- e900_15_shift(x, output, coefficient = 3.593e-10, onset = 4.5e16)
+  if (output_unit == "Fahrenheit") result <- unitconv$dC_to_dF(result)
   if (use_names) result else unname(result)
 }
 
-# TTS1
-e900_15_plotter_tts1 <- function(product_form, Ni, Mn, P, temperature, fluence) {
-  A <- c("F" = 1.011, "P" = 1.080, "W" = 0.919)[product_form]
-  out <- A * 3.593e-10 * (fluence^0.5695) # NOTE: This is came from PLOTTER
-  out <- out * (((1.8 * temperature + 32) / 550)^(-5.47))
-  out <- out * ((0.09 + P / 0.012)^0.216)
-  out <- out * ((1.66 + (Ni^8.54) / 0.63)^0.39)
-  out <- out * ((Mn / 1.36)^0.3)
-  out * (5 / 9)
+# Legacy helpers take Celsius and n/cm^2 and retain product names.
+e900_15_plotter_tts1 <- function(product_form, Ni, Mn, P, temperature,
+                                 fluence) {
+  tr <- unitconv$C_to_F(temperature) / 550
+  e900_15_matrix(as.character(product_form), Ni, Mn, P, tr, fluence, 3.593e-10)
 }
 
-# TTS2
-e900_15_plotter_tts2 <- function(product_form, Cu, Ni, P, temperature, fluence) {
-  B <- c("F" = 0.738, "P" = 0.819, "W" = 0.968)[product_form]
-  M <- B * pmax(pmin(113.87 * (log(fluence) - log(4.5e16)), 612.6), 0)
-  M <- M * (((1.8 * temperature + 32) / 550)^(-5.45))
-  M <- M * ((0.1 + P / 0.012)^(-0.098))
-  M <- M * ((0.168 + (Ni^0.58) / 0.63)^0.73)
-  out <- pmax(pmin(Cu, 0.28) - 0.053, 0) * M
-  out * (5 / 9)
+e900_15_plotter_tts2 <- function(product_form, Cu, Ni, P, temperature,
+                                 fluence) {
+  tr <- unitconv$C_to_F(temperature) / 550
+  dose <- e900_15_dose(fluence, 4.5e16)
+  e900_15_copper(as.character(product_form), Cu, Ni, P, tr, dose)
 }
 
-# TTS = TTS1 + TTS2
-e900_15_plotter_tts <- function(product_form, Cu, Ni, Mn, P, temperature, fluence) {
-  tts1 <- e900_15_plotter_tts1(product_form, Ni, Mn, P, temperature, fluence)
-  tts2 <- e900_15_plotter_tts2(product_form, Cu, Ni, P, temperature, fluence)
-  tts1 + tts2
+e900_15_plotter_tts <- function(product_form, Cu, Ni, Mn, P, temperature,
+                                fluence) {
+  e900_15_plotter_tts1(product_form, Ni, Mn, P, temperature, fluence) +
+    e900_15_plotter_tts2(product_form, Cu, Ni, P, temperature, fluence)
 }
 
-# SD
 e900_15_plotter_sd <- function(product_form, tts) {
-  C <- c("F" = 6.972, "P" = 6.593, "W" = 7.681)[product_form]
-  D <- c("F" = 0.199, "P" = 0.163, "W" = 0.181)[product_form]
-  C * (tts^D)
+  astm_e900_15_sd(as.character(product_form), tts)
 }
 
-# CF1
+# Normalize TTS1 at 1e19 n/cm^2 and TTS2 at the dose cap of 612.6.
 e900_15_plotter_cf1 <- function(product_form, Ni, Mn, P, temperature) {
-  A <- c("F" = 1.011, "P" = 1.080, "W" = 0.919)[product_form]
-  out <- A * (3.593e-10 * (1e19^0.5695)) # * 3.593e-10 * (1e19^0.5695) 값으로 정규화
-  out <- out * (((1.8 * temperature + 32) / 550)^(-5.47))
-  out <- out * ((0.09 + P / 0.012)^0.216)
-  out <- out * ((1.66 + (Ni^8.54) / 0.63)^0.39)
-  out <- out * ((Mn / 1.36)^0.3)
-  out * (5 / 9)
+  tr <- unitconv$C_to_F(temperature) / 550
+  reference <- 3.593e-10 * 1e19^0.5695
+  e900_15_matrix(
+    as.character(product_form), Ni, Mn, P, tr,
+    fluence = 1, coefficient = reference
+  )
 }
 
-# CF2
 e900_15_plotter_cf2 <- function(product_form, Cu, Ni, P, temperature) {
-  B <- c("F" = 0.738, "P" = 0.819, "W" = 0.968)[product_form]
-  M <- B * 612.6 # 612.6으로 정규화
-  M <- M * (((1.8 * temperature + 32) / 550)^(-5.45))
-  M <- M * ((0.1 + P / 0.012)^(-0.098))
-  M <- M * ((0.168 + (Ni^0.58) / 0.63)^0.73)
-  out <- pmax(pmin(Cu, 0.28) - 0.053, 0) * M
-  out * (5 / 9)
+  tr <- unitconv$C_to_F(temperature) / 550
+  e900_15_copper(as.character(product_form), Cu, Ni, P, tr, dose = 612.6)
 }
 
-# FF1
 e900_15_plotter_ff1 <- function(fluence) {
-  (3.593e-10 * (fluence^0.5695)) / (3.593e-10 * (1e19^0.5695)) # 정규화된 값
+  (3.593e-10 * fluence^0.5695) / (3.593e-10 * 1e19^0.5695)
 }
 
-## FF2
 e900_15_plotter_ff2 <- function(fluence) {
-  pmax(pmin(113.87 * (log(fluence) - log(4.5e16)), 612.6), 0) / 612.6 # 정규화된 값
+  e900_15_dose(fluence, 4.5e16) / 612.6
 }
 
-## TTS by CFs
 e900_15_plotter_tts_by_cf <- function(cf1, cf2, fluence) {
-  out1 <- cf1 * e900_15_plotter_ff1(fluence)
-  out2 <- cf2 * e900_15_plotter_ff2(fluence)
-  out1 + out2
+  cf1 * e900_15_plotter_ff1(fluence) + cf2 * e900_15_plotter_ff2(fluence)
 }

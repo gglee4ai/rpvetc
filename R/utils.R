@@ -1,11 +1,16 @@
-# Only scalars are repeated. Keep omitted arguments (NULL) in place.
-expand_vectors <- function(...) {
-  args <- list(...)
-  sizes <- lengths(args)
+common_length <- function(sizes) {
   n <- max(0L, sizes)
   if (any(sizes > 1L & sizes != n)) {
     stop("Nonempty inputs must have length one or the same length.")
   }
+  n
+}
+
+# Only scalars are repeated. Keep omitted arguments (NULL) in place.
+expand_vectors <- function(...) {
+  args <- list(...)
+  sizes <- lengths(args)
+  n <- common_length(sizes)
   if (n > 1L) {
     for (i in which(sizes == 1L)) args[[i]] <- rep(args[[i]], n)
   }

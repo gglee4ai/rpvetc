@@ -2,7 +2,7 @@
 % Please edit documentation in R/ASTM_E900_15.R
 \name{ASTM_E900_15}
 \alias{ASTM_E900_15}
-\title{ASTM E900-15e2 (2020) Transition Temperature Shift (TTS) and Standard Deviation Calculation}
+\title{ASTM E900-15e2 transition temperature shift}
 \usage{
 ASTM_E900_15(
   product_form,
@@ -19,75 +19,49 @@ ASTM_E900_15(
 )
 }
 \arguments{
-\item{product_form}{Character vector, specifying the product form. Must be one of:
-\itemize{
-\item \code{"F"} – Forgings
-\item \code{"P"} – Plate
-\item \code{"W"} – Weld metal
-}}
+\item{product_form}{Forging ("F"), plate ("P") or weld ("W").
+Character vectors and factors are matched by product code.}
 
-\item{Cu}{Numeric vector, copper content in weight percent (wt\%). Used in TTS2 calculation.}
+\item{Cu, Ni, Mn, P}{Element contents in wt\%.}
 
-\item{Ni}{Numeric vector, nickel content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{temperature}{Finite irradiation temperature in \code{temperature_unit}.
+The model raises the Fahrenheit temperature ratio to fractional
+powers and requires a temperature above 0 degrees Fahrenheit.}
 
-\item{Mn}{Numeric vector, manganese content in weight percent (wt\%). Used in TTS1 calculation.}
+\item{fluence}{Finite, non-negative neutron fluence above 1 MeV in n/cm^2.}
 
-\item{P}{Numeric vector, phosphorus content in weight percent (wt\%). Used in both TTS1 and TTS2 calculations.}
+\item{output}{Total shift ("TTS"), matrix damage ("TTS1"), copper
+contribution ("TTS2") or standard deviation of the shift ("SD").}
 
-\item{temperature}{Numeric vector, reactor operating temperature. Unit is defined by \code{temperature_unit}.}
+\item{output_unit}{Unit for the returned temperature difference.}
 
-\item{fluence}{Numeric vector, neutron fluence in n/cm². Must be non-negative.}
+\item{temperature_unit}{Input temperature unit, independent of output.}
 
-\item{output}{Character, specifying which property to compute. Must be one of:
-\itemize{
-\item \code{"TTS"} – Total Transition Temperature Shift (TTS1 + TTS2)
-\item \code{"TTS1"} – First component of TTS
-\item \code{"TTS2"} – Second component of TTS
-\item \code{"SD"} – Standard deviation of the TTS estimation
-}}
-
-\item{output_unit}{Character, specifying the unit of the returned value. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Return values in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Return values in degrees Fahrenheit
-}}
-
-\item{temperature_unit}{Character, specifying the unit of the \code{temperature} input. Must be one of:
-\itemize{
-\item \code{"Celsius"} – Input temperature is in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Input temperature is in degrees Fahrenheit
-}}
-
-\item{use_names}{Logical. If \code{TRUE}, result vector retains names (if any). Default is \code{FALSE}.}
+\item{use_names}{Keep names on the result when available.}
 }
 \value{
-A numeric vector of TTS, TTS1, TTS2, or SD in degrees Celsius or Fahrenheit, depending on the specified \code{output_unit}.
+A numeric vector. Scalars expand to the common input length.
 }
 \description{
-Computes either the Transition Temperature Shift (TTS) components (TTS1, TTS2) or
-the Standard Deviation (SD), based on the ASTM E900-15e2 (2015) embrittlement model.
+Uses the printed coefficients and converts fluence to n/m^2 before
+evaluating the two terms. See \code{\link[=E900_15_plotter]{E900_15_plotter()}} for the VBA version.
 }
 \details{
-This function calculates radiation-induced embrittlement in reactor pressure vessel (RPV) materials
-using neutron fluence and chemical composition. It provides estimates for two components of TTS (TTS1 and TTS2),
-their sum (TTS), and the associated standard deviation (SD).
-
-The model is described in ASTM E900-15e2 (2020) and is applicable to RPV steels exposed to neutron irradiation.
-TTS1 primarily reflects matrix damage and is influenced by Ni, Mn, P, and temperature. TTS2 captures
-precipitation hardening and is governed by Cu, Ni, and P.
+TTS is the sum of TTS1 and TTS2. The effective copper content
+is \code{pmax(pmin(Cu, 0.28) - 0.053, 0)}. SD uses total TTS in Celsius
+before the requested output conversion.
 }
 \examples{
-# Compute total TTS in Celsius
-ASTM_E900_15("P", 0.2, 0.18, 1.36, 0.012, 290, 2.5e18, output = "TTS")
-
-# Compute TTS1 in Fahrenheit with input temperature also in Fahrenheit
-ASTM_E900_15("F", 0.15, 0.2, 1.4, 0.01, 570, 1e19,
-  output = "TTS1", output_unit = "Fahrenheit", temperature_unit = "Fahrenheit"
+ASTM_E900_15(c("F", "P", "W"), 0.2, 0.18, 1.36, 0.012, 290, 2.5e18)
+ASTM_E900_15(
+  "F", 0.15, 0.2, 1.4, 0.01, 570, 1e19,
+  output = "SD", temperature_unit = "F"
 )
-
-# Compute SD in Celsius (default temperature input assumed in Celsius)
-ASTM_E900_15("W", 0.25, 0.3, 1.5, 0.015, 275, 5e18,
-  output = "SD", output_unit = "Celsius"
-)
-
+}
+\references{
+ASTM E900-15e2 (2020), transition temperature shift
+and standard deviation equations.
+}
+\seealso{
+\code{\link[=E900_15_plotter]{E900_15_plotter()}}, \code{\link[=E900_15_flux]{E900_15_flux()}}
 }
