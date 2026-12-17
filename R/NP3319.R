@@ -6,6 +6,12 @@
 #' This model estimates radiation-induced embrittlement in reactor pressure vessel materials
 #' based on copper and nickel content and neutron fluence. It distinguishes between base and weld metals.
 #'
+#' EPRI NP-3319 equations (5-3) and (5-5) give CF in degrees Celsius.
+#' TTS uses the recommended fluence factors on page S-1. For Fahrenheit
+#' output, CF and TTS are temperature differences and are multiplied by 9/5.
+#' At zero copper, CF and TTS use their limiting value of zero, including
+#' when nickel is also zero. FF is independent of composition.
+#'
 #' @param product_form Character vector. One of \code{"B"}, \code{"F"}, \code{"P"}, or \code{"W"}.
 #'   \code{"F"} (forgings) and \code{"P"} (plates) are treated as base metal (\code{"B"}).
 #' @param Cu Numeric vector. Copper content in weight percent (wt%). Must be between 0 and 100.
@@ -88,12 +94,15 @@ NP3319 <- function(product_form = NULL,
     stopifnot(is.numeric(Cu), all(Cu >= 0 & Cu <= 100))
     stopifnot(is.numeric(Ni), all(Ni >= 0 & Ni <= 100))
 
+    # Evaluate Ni / Cu only where Cu is positive.
+    cf <- numeric(length(Cu))
+    positive <- Cu > 0
+    Cu <- Cu[positive]
+    Ni <- Ni[positive]
     base_cf <- Cu * 216 * (1 + 0.33 * (erf(0.77 * Ni / Cu - 1) + 1))
     weld_cf <- Cu * 200 * (1 + 1.38 * (erf(0.30 * Ni / Cu - 1) + 1))
-
-    ifelse(product_form == "B", base_cf,
-      ifelse(product_form == "W", weld_cf, NA_real_)
-    )
+    cf[positive] <- ifelse(product_form[positive] == "W", weld_cf, base_cf)
+    cf
   }
 
   # FF calculation
@@ -122,9 +131,9 @@ NP3319 <- function(product_form = NULL,
     "TTS" = calc_tts(pf, cu, ni, fl)
   )
 
-  # Convert degF to degC if needed
-  if (output != "FF" && output_unit == "Celsius") {
-    result <- unitconv$dF_to_dC(result)
+  # Equations (5-3) and (5-5) give CF in degC. FF is dimensionless.
+  if (output != "FF" && output_unit == "Fahrenheit") {
+    result <- unitconv$dC_to_dF(result)
   }
 
   unname(result)

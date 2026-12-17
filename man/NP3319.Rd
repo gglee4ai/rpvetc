@@ -46,6 +46,12 @@ or Fluence Factor (FF) using the model described in EPRI NP-3319 (1984).
 \details{
 This model estimates radiation-induced embrittlement in reactor pressure vessel materials
 based on copper and nickel content and neutron fluence. It distinguishes between base and weld metals.
+
+EPRI NP-3319 equations (5-3) and (5-5) give CF in degrees Celsius.
+TTS uses the recommended fluence factors on page S-1. For Fahrenheit
+output, CF and TTS are temperature differences and are multiplied by 9/5.
+At zero copper, CF and TTS use their limiting value of zero, including
+when nickel is also zero. FF is independent of composition.
 }
 \examples{
 # Compute TTS in Celsius
