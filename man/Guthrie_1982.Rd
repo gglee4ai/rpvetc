@@ -15,7 +15,7 @@ Guthrie_1982(
 \arguments{
 \item{Cu, Ni}{Copper and nickel in weight percent, required for CF and TTS.}
 
-\item{fluence}{Neutron fluence above 1 MeV in n/cm^2, required for FF and TTS.}
+\item{fluence}{Neutron fluence above 1 MeV in n/cm^2 for FF and TTS.}
 
 \item{output}{Temperature shift ("TTS"), chemistry factor ("CF"), or
 dimensionless fluence factor ("FF").}

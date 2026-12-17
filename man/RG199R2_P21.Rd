@@ -2,7 +2,7 @@
 % Please edit documentation in R/RG199R2_TTS.R
 \name{RG199R2_P21}
 \alias{RG199R2_P21}
-\title{Regulatory Guide 1.99 Rev. 2 Position 2.1 Surveillance-Based Embrittlement Property Calculator}
+\title{RG 1.99 Rev. 2 (1988) Position 2.1 surveillance fit}
 \usage{
 RG199R2_P21(
   SV_flu,
@@ -15,39 +15,44 @@ RG199R2_P21(
 )
 }
 \arguments{
-\item{SV_flu}{Numeric vector. Surveillance fluence values (n/cm^2).}
+\item{SV_flu}{Finite, non-negative fluences in n/cm^2 with at least two
+positive values. A zero fluence requires a zero shift.}
 
-\item{SV_tts}{Numeric vector. Surveillance transition temperature shifts (TTS).}
+\item{SV_tts}{Finite measured shifts in \code{SV_tts_unit}, paired with \code{SV_flu}.}
 
-\item{product_form}{Character vector of length 1 ("B", "F", "P", or "W") required for SD calculation.}
+\item{product_form}{A single product code ("B", "F", "P" or "W") for SD.}
 
-\item{output}{Character. One of "CF" or "SD". Determines which property is returned.}
+\item{output}{Fitted chemistry factor ("CF") or assigned shift SD ("SD").}
 
-\item{output_unit}{Character. Desired output unit, either "Celsius" or "Fahrenheit". Default is "Celsius".}
+\item{output_unit}{Unit of the returned temperature difference.}
 
-\item{SV_tts_unit}{Character. Input unit of SV_tts, either "Celsius" or "Fahrenheit". Default is "Celsius".}
+\item{SV_tts_unit}{Unit of the measured temperature differences.}
 
-\item{use_names}{Logical. Whether to retain input names in the output. Default is FALSE.}
+\item{use_names}{Keep names on the result when available.}
 }
 \value{
-A single numeric value representing the computed Chemistry Factor (CF) or Standard Deviation (SD).
-The unit corresponds to the selected output_unit.
+One numeric value in \code{output_unit}.
 }
 \description{
-Computes embrittlement-related properties using surveillance test data based on the interpretation
-of U.S. NRC Regulatory Guide 1.99 Rev. 2 (1988), Position 2.1. This approach uses fluence and
-measured transition temperature shift (TTS) data to compute a best-estimate Chemistry Factor (CF)
-or an appropriate Standard Deviation (SD).
+Fits one chemistry factor through the origin for a single material.
+Supply shifts corrected for weld chemistry when required by Position 2.1.
 }
 \details{
-For "CF" output, at least two nonzero SV_flu values must be provided. All zero-fluence data must have zero TTS.
-For "SD" output, the product_form must be a single consistent value across the data (either "B" for base metal or "W" for weld).
-The SD is returned as either the full SD value or half, depending on the scatter of the data.
+For each observation, FF is the fluence factor in Eq. (2).
+The fitted CF is \code{sum(FF * SV_tts) / sum(FF^2)} in the measurement unit.
+The package returns half the nominal SD when the largest absolute
+residual is at most 17 degrees Fahrenheit for base metal or 28 for welds.
+Otherwise it returns the nominal SD. This calculation checks only scatter.
+Assess surveillance data credibility separately.
 }
 \examples{
-RG199R2_P21(SV_flu = c(1e19, 2e19), SV_tts = c(30, 45), product_form = "B", output = "SD")
-
+RG199R2_P21(c(1e19, 2e19), c(30, 45))
+RG199R2_P21(c(1e19, 2e19), c(30, 45), "B", output = "SD")
+}
+\references{
+U.S. NRC, Regulatory Guide 1.99, Revision 2, May 1988,
+Position 2.1.
 }
 \seealso{
-\code{\link{RG199R2_TTS}}, \code{\link{RG199R2_P11}}
+\code{\link[=RG199R2_P11]{RG199R2_P11()}}, \code{\link[=RG199R2_TTS]{RG199R2_TTS()}}
 }

@@ -4,7 +4,7 @@
 \alias{Odette_1984}
 \alias{NP3319_1984}
 \alias{NP3319}
-\title{Odette's Model (EPRI NP-3319) for Transition Temperature Shift (TTS) Calculation}
+\title{Odette (1984) Charpy transition temperature shift}
 \usage{
 Odette_1984(
   product_form = NULL,
@@ -34,66 +34,31 @@ NP3319(
 )
 }
 \arguments{
-\item{product_form}{Character vector. One of \code{"B"}, \code{"F"}, \code{"P"}, or \code{"W"}.
-\code{"F"} (forgings) and \code{"P"} (plates) are treated as base metal (\code{"B"}).}
+\item{product_form}{Base metal ("B", "P", "F") or weld ("W").}
 
-\item{Cu}{Numeric vector. Copper content in weight percent (wt\%). Must be between 0 and 100.}
+\item{Cu, Ni}{Copper and nickel in wt\%, required for CF and TTS.}
 
-\item{Ni}{Numeric vector. Nickel content in weight percent (wt\%). Must be between 0 and 100.}
+\item{fluence}{Finite, non-negative fluence in n/cm^2 for FF and TTS.}
 
-\item{fluence}{Numeric vector. Neutron fluence in n/cm².}
+\item{output}{Temperature shift ("TTS"), chemistry factor ("CF") or
+dimensionless fluence factor ("FF").}
 
-\item{output}{Character. One of:
-\itemize{
-\item \code{"TTS"} – Transition Temperature Shift
-\item \code{"CF"} – Chemistry Factor
-\item \code{"FF"} – Fluence Factor
-}}
-
-\item{output_unit}{Character. Unit of the output result. One of:
-\itemize{
-\item \code{"Celsius"} – Return results in degrees Celsius (default)
-\item \code{"Fahrenheit"} – Return results in degrees Fahrenheit
-}}
+\item{output_unit}{Unit for CF and TTS. The original equations use Celsius.}
 }
 \value{
-A numeric vector. TTS and CF use \code{output_unit}. FF is unitless.
+A numeric vector. At zero copper, both CF and TTS are zero.
 }
 \description{
-Computes the Transition Temperature Shift (TTS), Chemistry Factor (CF),
-or Fluence Factor (FF) using the model described in EPRI NP-3319 (1984).
-}
-\details{
-This model estimates radiation-induced embrittlement in reactor pressure vessel materials
-based on copper and nickel content and neutron fluence. It distinguishes between base and weld metals.
-
-EPRI NP-3319 equations (5-3) and (5-5) give CF in degrees Celsius.
-TTS uses the recommended fluence factors on page S-1. For Fahrenheit
-output, CF and TTS are temperature differences and are multiplied by 9/5.
-At zero copper, CF and TTS use their limiting value of zero, including
-when nickel is also zero. FF is independent of composition.
-
-The recommended weld factor matches Randall (1986, p. 153).
+Uses the chemistry factors in EPRI NP-3319, Eqs. (5-3) and (5-5),
+and the recommended fluence factors on p. S-1. The weld fluence
+factor also appears in \code{\link[=Randall_1986_Odette]{Randall_1986_Odette()}}.
 }
 \examples{
-# Compute TTS in Celsius
-Odette_1984(
-  product_form = "B", Cu = 0.1, Ni = 0.6, fluence = 1e19,
-  output = "TTS", output_unit = "Celsius"
-)
-
-# Compute CF in Fahrenheit
-Odette_1984(
-  product_form = "W", Cu = 0.2, Ni = 0.5,
-  output = "CF", output_unit = "Fahrenheit"
-)
-
-# Compute FF for fluence only
-Odette_1984(
-  product_form = "F", fluence = 1e19,
-  output = "FF"
-)
-
+Odette_1984(c("P", "W"), 0.1, 0.6, 1e18)
+Odette_1984("W", 0.2, 0.5, output = "CF", output_unit = "Fahrenheit")
+}
+\references{
+Odette et al. (1984), EPRI NP-3319, p. S-1 and Section 5.
 }
 \seealso{
 \code{\link[=CR3391]{CR3391()}}, \code{\link[=RG199R2_1988]{RG199R2_1988()}}

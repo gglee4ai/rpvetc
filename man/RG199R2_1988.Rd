@@ -34,6 +34,7 @@ A numeric vector. Scalar inputs expand to the common length.
 \description{
 Combines the chemistry factors in Tables 1 and 2 with the fluence
 factor in Eq. (2). For surveillance data, see \code{\link[=RG199R2_P21]{RG199R2_P21()}}.
+For the table limits and interpolation method, see \code{\link[=RG199R2_P11]{RG199R2_P11()}}.
 }
 \examples{
 RG199R2_1988(c("P", "W"), 0.20, 0.60, 1e19)

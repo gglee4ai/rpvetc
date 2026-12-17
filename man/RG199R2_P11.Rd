@@ -2,7 +2,7 @@
 % Please edit documentation in R/RG199R2_TTS.R
 \name{RG199R2_P11}
 \alias{RG199R2_P11}
-\title{Regulatory Guide 1.99 Rev. 2 Position 1.1 Table-based Embrittlement Property Calculator}
+\title{RG 1.99 Rev. 2 (1988) Position 1.1 chemistry factor and shift SD}
 \usage{
 RG199R2_P11(
   product_form,
@@ -14,50 +14,34 @@ RG199R2_P11(
 )
 }
 \arguments{
-\item{product_form}{Character vector. One of \code{"B"} (base), \code{"F"} (forging),
-\code{"P"} (plate), or \code{"W"} (weld). \code{"F"} and \code{"P"} are internally
-treated as \code{"B"}.}
+\item{product_form}{Base metal ("B", "P", "F") or weld ("W").}
 
-\item{Cu}{Optional numeric vector. Copper content in weight percent (wt\%).
-Required for \code{output = "CF"}.}
+\item{Cu, Ni}{Copper and nickel in wt\%, required for CF. The table limits
+are 0.40 wt\% Cu and 1.20 wt\% Ni.}
 
-\item{Ni}{Optional numeric vector. Nickel content in weight percent (wt\%).
-Required for \code{output = "CF"}.}
+\item{output}{Chemistry factor ("CF") or nominal standard deviation ("SD").}
 
-\item{output}{Character. Type of property to compute. One of:
-\itemize{
-\item \code{"CF"} – Chemistry Factor (°C by default)
-\item \code{"SD"} – Standard Deviation (°C by default)
-}}
+\item{output_unit}{Unit for the returned temperature difference.}
 
-\item{output_unit}{Character. Desired output unit. Either \code{"Celsius"} or \code{"Fahrenheit"}.
-Default is \code{"Celsius"}.}
-
-\item{use_names}{Logical. Whether to preserve input names in the output vector.
-Default is \code{FALSE}.}
+\item{use_names}{Keep names on the result when available.}
 }
 \value{
-A numeric vector of computed values for the selected \code{output}. Unit depends on \code{output_unit}.
+A numeric vector. SD is 17 degrees Fahrenheit for base metal
+and 28 for welds, before the cap in \code{\link[=RG199R2_TTS]{RG199R2_TTS()}}.
 }
 \description{
-Computes radiation embrittlement-related properties based on the U.S. NRC
-Regulatory Guide 1.99 Rev. 2 (1988), specifically Position 1.1. This model
-uses tabulated Chemistry Factors (CF) derived from copper and nickel content
-and fixed Standard Deviations (SD) based on product form.
-}
-\details{
-For CF, the package interpolates linearly in Cu and then Ni.
-Values above the table limits use 0.40 wt\% Cu or 1.20 wt\% Ni,
-with one message per affected element. See Position 1.3 for limitations.
+The package interpolates Tables 1 and 2 first in Cu and then in Ni.
+Above the grid it uses the nearest edge and reports the number of
+affected values for each element. See Position 1.3 for limitations.
 }
 \examples{
-# Calculate Chemistry Factor in Fahrenheit
-RG199R2_P11(product_form = "B", Cu = 0.2, Ni = 0.8, output = "CF", output_unit = "Fahrenheit")
-
-# Get standard deviation for weld material
-RG199R2_P11(product_form = "W", output = "SD")
-
+RG199R2_P11(c("P", "W"), 0.2, 0.6, output_unit = "F")
+RG199R2_P11("W", output = "SD")
+}
+\references{
+U.S. NRC, Radiation Embrittlement of Reactor Vessel Materials,
+Regulatory Guide 1.99, Revision 2, May 1988, pp. 1.99-3 to 1.99-5.
 }
 \seealso{
-\code{\link{RG199R2_TTS}}, \code{\link{RG199R2_P21}}
+\code{\link[=RG199R2_1988]{RG199R2_1988()}}, \code{\link[=RG199R2_P21]{RG199R2_P21()}}
 }

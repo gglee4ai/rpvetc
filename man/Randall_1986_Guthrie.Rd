@@ -28,13 +28,13 @@ Randall_1986_Odette(
 
 \item{Cu, Ni}{Copper and nickel in weight percent, required for CF and TTS.}
 
-\item{fluence}{Neutron fluence above 1 MeV in n/cm^2, required for FF and TTS.}
+\item{fluence}{Neutron fluence above 1 MeV in n/cm^2 for FF and TTS.}
 
 \item{output}{Temperature shift ("TTS", the product of CF and FF), chemistry
 factor ("CF"), fluence factor ("FF"), or standard deviation ("SD").}
 
-\item{output_unit}{Temperature difference unit. SD uses the printed Fahrenheit
-values converted without rounding. FF is dimensionless.}
+\item{output_unit}{Unit for TTS, CF and SD. SD uses the printed
+Fahrenheit values without rounding. FF is dimensionless.}
 }
 \value{
 A numeric vector.
@@ -47,7 +47,10 @@ correlations, before the adjustments used to construct the RG 1.99 tables.
 \details{
 Scalar inputs are expanded to the length of vector inputs.
 At zero copper or fluence the limiting values of the equations are used.
-No lower bound is applied to Guthrie's base metal CF.
+Guthrie uses SDs of 17 and 28 degrees Fahrenheit for base and weld
+metal. Odette uses 23 and 27. The cited Odette equation shares its
+fluence factor with \code{\link[=Odette_1984]{Odette_1984()}} but uses rounded coefficients in
+degrees Fahrenheit. Guthrie's base metal CF has no lower bound.
 }
 \examples{
 Randall_1986_Guthrie(c("P", "W"), 0.2, 0.5, 1e18)

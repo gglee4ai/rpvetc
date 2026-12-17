@@ -105,7 +105,9 @@ test_that("FF uses equation (5b) for welds and (6b) for plates", {
   plate <- (f / 1e19)^(0.2661 - 0.0449 * log(f / 1e19))
   expect_equal(CR3391("W", fluence = f, output = "FF"), weld)
   expect_equal(CR3391(fluence = f, output = "FF"), plate)
-  expect_equal(CR3391("W", 0.2, 0.5, f, output_unit = "F"),
-               145.064531139791 * weld)
+  expect_equal(
+    CR3391("W", 0.2, 0.5, f, output_unit = "F"),
+    145.064531139791 * weld
+  )
   expect_error(CR3391(Cu = 0.2, Ni = 0.5, fluence = f))
 })

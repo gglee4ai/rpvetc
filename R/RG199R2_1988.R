@@ -2,6 +2,7 @@
 #'
 #' Combines the chemistry factors in Tables 1 and 2 with the fluence
 #' factor in Eq. (2). For surveillance data, see [RG199R2_P21()].
+#' For the table limits and interpolation method, see [RG199R2_P11()].
 #'
 #' @param product_form Base metal ("B", "P", "F") or weld ("W").
 #'   May be omitted for FF.
@@ -25,24 +26,21 @@ RG199R2_1988 <- function(product_form, Cu = NULL, Ni = NULL, fluence = NULL,
                          output_unit = c("Celsius", "Fahrenheit")) {
   output <- match.arg(output)
   output_unit <- match.arg(output_unit)
-  if (output == "FF" && missing(product_form)) product_form <- NULL
-  if (output != "FF") stopifnot(length(product_form) > 0)
-  if (output %in% c("TTS", "CF")) {
-    stopifnot(length(Cu) > 0, length(Ni) > 0)
-  }
-  if (output %in% c("TTS", "FF")) {
-    stopifnot(is.numeric(fluence), length(fluence) > 0,
-              all(is.finite(fluence) & fluence >= 0))
-  }
 
   if (output == "TTS") {
+    # Interpolate once per composition, even for a vector of fluences.
     cf <- RG199R2_P11(product_form, Cu, Ni, output_unit = "Fahrenheit")
-    return(RG199R2_TTS(cf, fluence, input_unit = "Fahrenheit",
-                       output_unit = output_unit))
+    return(RG199R2_TTS(
+      cf, fluence,
+      input_unit = "Fahrenheit", output_unit = output_unit
+    ))
   }
 
+  if (output == "FF" && missing(product_form)) product_form <- NULL
   x <- expand_vectors(form = product_form, Cu = Cu, Ni = Ni, fluence = fluence)
-  if (output == "FF") return(RG199R2_TTS(fluence = x$fluence, output = "FF"))
+  if (output == "FF") {
+    return(RG199R2_TTS(fluence = x$fluence, output = "FF"))
+  }
   RG199R2_P11(x$form, x$Cu, x$Ni, output = output, output_unit = output_unit)
 }
 
@@ -54,14 +52,17 @@ RG199R2_1988 <- function(product_form, Cu = NULL, Ni = NULL, fluence = NULL,
 #' @param fluence Inner wetted surface fluence in n/cm^2 (E > 1 MeV).
 #' @param depth_in Depth from the inner wetted surface in inches.
 #' @return A numeric vector of fluences in n/cm^2 at the specified depths.
+#' @inherit RG199R2_1988 references
+#' @seealso [RG199R2_1988()]
 #' @examples
 #' RG199R2_fluence(1e19, depth_in = c(0, 1, 2))
 #' @export
 RG199R2_fluence <- function(fluence, depth_in) {
-  stopifnot(is.numeric(fluence), length(fluence) > 0,
-            all(is.finite(fluence) & fluence >= 0))
-  stopifnot(is.numeric(depth_in), length(depth_in) > 0,
-            all(is.finite(depth_in) & depth_in >= 0))
+  check_fluence(fluence)
+  stopifnot(
+    is.numeric(depth_in), length(depth_in) > 0,
+    all(is.finite(depth_in) & depth_in >= 0)
+  )
   x <- expand_vectors(fluence = fluence, depth_in = depth_in)
   unname(x$fluence * exp(-0.24 * x$depth_in))
 }

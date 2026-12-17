@@ -52,7 +52,8 @@ copper multiplier in its TTS2. The total shift is the same.
 \examples{
 MRP462_2021("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13)
 MRP462_2021("W", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13,
-            output = "TTS1", output_unit = "Fahrenheit")
+  output = "TTS1", output_unit = "Fahrenheit"
+)
 }
 \references{
 EPRI MRP-462 (2021), Appendix B, Equation B-5a.

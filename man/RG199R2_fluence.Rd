@@ -21,3 +21,10 @@ Position 1.1, Eq. (3).
 \examples{
 RG199R2_fluence(1e19, depth_in = c(0, 1, 2))
 }
+\references{
+U.S. NRC, Radiation Embrittlement of Reactor Vessel Materials,
+Regulatory Guide 1.99, Revision 2, May 1988, pp. 1.99-3 to 1.99-5.
+}
+\seealso{
+\code{\link[=RG199R2_1988]{RG199R2_1988()}}
+}

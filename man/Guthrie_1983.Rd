@@ -36,11 +36,8 @@ Predicts the 41 J transition temperature shift using the combined
 chemistry and fluence terms in HEDL-SA-3011, equations (4) and (5).
 }
 \details{
-The plate equation uses Cu * tanh(0.30421 * Ni / Cu) from
-the seventh candidate term in Section II. Equation (5a) as printed
-omits the Cu multiplier. Including it reproduces the reported plate
-residual standard deviation of 15.56 degrees Fahrenheit.
-
+The plate term uses \code{Cu * tanh(0.30421 * Ni / Cu)} from
+Section II, consistent with the reported plate residual SD.
 Scalar inputs are expanded to the common vector length. The limiting
 values are used at zero copper and zero fluence.
 SD uses the published fit values of 15.56 degrees Fahrenheit for plate
@@ -51,8 +48,6 @@ with a warning. Use \code{output_unit = "F"} for a Fahrenheit result.
 }
 \examples{
 Guthrie_1983(c("P", "W"), Cu = 0.2, Ni = 0.5, fluence = 1e18)
-Guthrie_1983("W", 0.35, 0.60, 6.22e18, output_unit = "Fahrenheit")
-Guthrie_1983("P", Cu = 0.2, Ni = 0.5, output = "CF")
 Guthrie_1983("W", fluence = 1e18, output = "FF")
 Guthrie_1983(c("P", "W"), output = "SD", output_unit = "Fahrenheit")
 }

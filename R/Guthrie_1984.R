@@ -29,33 +29,32 @@ Guthrie_1984 <- function(product_form, Cu = NULL, Ni = NULL, fluence = NULL,
                          output_unit = c("Celsius", "Fahrenheit")) {
   output <- match.arg(output)
   output_unit <- match.arg(output_unit)
-  stopifnot(length(product_form) > 0)
-  if (output %in% c("TTS", "CF")) {
-    stopifnot(is.numeric(Cu), length(Cu) > 0, all(Cu >= 0 & Cu <= 100))
-    stopifnot(is.numeric(Ni), length(Ni) > 0, all(Ni >= 0 & Ni <= 100))
-  }
-  if (output %in% c("TTS", "FF")) {
-    stopifnot(is.numeric(fluence), length(fluence) > 0,
-              all(is.finite(fluence) & fluence >= 0))
-  }
-  x <- expand_vectors(weld = to_baseweld(product_form) == "W",
-                      Cu = Cu, Ni = Ni, fluence = fluence)
-  if (output %in% c("TTS", "CF")) {
+  x <- trend_inputs(product_form, Cu, Ni, fluence, output)
+
+  if (output %in% c("CF", "TTS")) {
     Cu <- x$Cu
     Ni <- x$Ni
-    plate <- ifelse(Cu == 0, -38.39,
-                    -38.39 + 555.6 * Cu + 480.1 * Cu * tanh(0.353 * Ni / Cu))
-    weld <- 624 * Cu - 333.1 * sqrt(Cu * Ni) + 251.2 * Ni
-    cf <- ifelse(x$weld, weld, plate)
+    cf <- ifelse(
+      x$weld,
+      624 * Cu - 333.1 * sqrt(Cu * Ni) + 251.2 * Ni,
+      ifelse(Cu == 0, -38.39,
+        -38.39 + 555.6 * Cu + 480.1 * Cu * tanh(0.353 * Ni / Cu)
+      )
+    )
   }
-  if (output %in% c("TTS", "FF")) {
-    f <- x$fluence / 1e19
-    n <- ifelse(x$weld, 0.28185 - 0.0409 * log(f), 0.2661 - 0.0449 * log(f))
-    ff <- f^n
-    if (output == "FF") return(unname(ff))
+  if (output %in% c("FF", "TTS")) {
+    log_f <- log(x$f)
+    n <- ifelse(x$weld, 0.28185 - 0.0409 * log_f, 0.2661 - 0.0449 * log_f)
+    ff <- x$f^n
+    if (output == "FF") {
+      return(unname(ff))
+    }
   }
-  value <- switch(
-    output, TTS = cf * ff, CF = cf, SD = ifelse(x$weld, 28.2, 17.2)
+
+  value <- switch(output,
+    CF = cf,
+    TTS = cf * ff,
+    SD = ifelse(x$weld, 28.2, 17.2)
   )
   if (output_unit == "Celsius") value <- unitconv$dF_to_dC(value)
   unname(value)

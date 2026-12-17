@@ -29,8 +29,10 @@ test_that("FF is invariant to temperature units while Margin is converted", {
   for (input in c("C", "F")) {
     for (output in c("C", "F")) {
       expect_equal(
-        RG199R2_TTS(fluence = fluence, output = "FF", input_unit = input,
-                    output_unit = output, use_names = TRUE),
+        RG199R2_TTS(
+          fluence = fluence, output = "FF", input_unit = input,
+          output_unit = output, use_names = TRUE
+        ),
         ff
       )
     }
@@ -48,8 +50,10 @@ test_that("RG199R2_TTS returns expected margin value", {
 
 test_that("Eq. (4) caps only the shift SD before adding the initial SD", {
   cf <- c(0, 20, 100)
-  expect_equal(RG199R2_TTS(cf, 1e19, 28, "Margin", "F", "F", FALSE),
-               c(0, 20, 56))
+  expect_equal(
+    RG199R2_TTS(cf, 1e19, 28, "Margin", "F", "F", FALSE),
+    c(0, 20, 56)
+  )
   expected <- c(20, 28.2842712474619, 59.464274989274)
   expect_equal(
     RG199R2_TTS(cf, 1e19, 28, "Margin", "F", "F", sd_initial = 10), expected
@@ -97,13 +101,24 @@ test_that("P1.1 interpolates both axes and keeps mixed materials in order", {
   expect_equal(RG199R2_P11("W", 0.205, 0.5), weld * 5 / 9)
 })
 
+test_that("Repeated Cu values retain their own Ni and original row order", {
+  cf <- RG199R2_P11(
+    c("W", "W", "P", "W", "W", "F"),
+    Cu = c(0.20, 0.10, 0.20, 0.20, 0.10, 0.20),
+    Ni = c(0.60, 0.40, 0.40, 0.50, 0.60, 0.60),
+    output_unit = "F"
+  )
+  expect_equal(cf, c(160, 97, 125, 144.5, 122, 149))
+})
+
 test_that("CF uses table limits and reports each affected element once", {
   expect_silent(RG199R2_P11("W", c(0, 0.40), c(0, 1.20)))
   form <- c("W", "P", "W", "F")
   cu <- c(0.41, 0.30, 0.42, 0.40)
   ni <- c(0.60, 1.30, 1.70, 1.20)
   messages <- capture.output(
-    cf <- RG199R2_P11(form, cu, ni, output_unit = "F"), type = "message"
+    cf <- RG199R2_P11(form, cu, ni, output_unit = "F"),
+    type = "message"
   )
   expect_length(messages, 2)
   expect_match(messages[1], "Cu.*0[.]40 wt%.*n = 2")
@@ -124,6 +139,30 @@ test_that("RG199R2_P11 throws error on invalid product_form", {
     RG199R2_P11("X", 0.2, 0.2),
     regexp = "Invalid"
   )
+})
+
+test_that("Invalid fluences and non-finite surveillance shifts are rejected", {
+  for (bad in c(-1, Inf, NA_real_, NaN)) {
+    expect_error(RG199R2_TTS(fluence = bad, output = "FF"), "fluence")
+    expect_error(RG199R2_P21(c(flu2, bad), c(tts2, 30)), "fluence")
+  }
+  expect_error(RG199R2_P21(flu2, c(20, 30, Inf)), "SV_tts")
+  expect_error(RG199R2_P21(flu2, tts2, output = "SD"), "product_form")
+})
+
+test_that("P2.1 halves SD up to and including the scatter limit", {
+  # Both FFs are 1, so the fitted CF is 100 and the residuals are +/- d.
+  assigned_sd <- function(form, d) {
+    RG199R2_P21(
+      c(1e19, 1e19), c(100 - d, 100 + d), form,
+      output = "SD",
+      output_unit = "F", SV_tts_unit = "F"
+    )
+  }
+  expect_equal(assigned_sd("P", 17), 8.5)
+  expect_equal(assigned_sd("P", 18), 17)
+  expect_equal(assigned_sd("W", 28), 14)
+  expect_equal(assigned_sd("W", 29), 28)
 })
 
 test_that("RG199R2_P21 computes CF from SV data", {
@@ -190,7 +229,8 @@ test_that("RG199R2_P21 calculates margin using full pipeline", {
     cf = RG199R2_P21(flu2, tts2),
     fluence = c(1e17, 1e18, 1e19, 1e20),
     sd = RG199R2_P21(flu2, tts2, "W", output = "SD"),
-    output = "Margin")
+    output = "Margin"
+  )
   expect_equal(round(test1, 2), c(14.73, 15.56, 15.56, 15.56))
 })
 
@@ -214,4 +254,3 @@ test_that("RG199R2_TTS margin computation for multiple fluences", {
   )
   expect_equal(round(test1, 2), c(14.73, 15.56, 15.56, 15.56, 15.56))
 })
-

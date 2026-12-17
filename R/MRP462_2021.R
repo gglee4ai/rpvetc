@@ -20,7 +20,8 @@
 #' @examples
 #' MRP462_2021("P", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13)
 #' MRP462_2021("W", 0.2, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13,
-#'             output = "TTS1", output_unit = "Fahrenheit")
+#'   output = "TTS1", output_unit = "Fahrenheit"
+#' )
 #' @export
 MRP462_2021 <- function(product_form, Cu, Ni, Mn, P, temperature, fluence, flux,
                         output = c("TTS", "TTS1", "TTS2"),
@@ -38,17 +39,14 @@ MRP462_2021 <- function(product_form, Cu, Ni, Mn, P, temperature, fluence, flux,
     stopifnot(is.numeric(x), length(x) > 0, all(x >= 0 & x <= 100))
   }
   stopifnot(is.numeric(temperature), length(temperature) > 0)
-  stopifnot(is.numeric(fluence), length(fluence) > 0,
-            all(is.finite(fluence)), all(fluence >= 0))
+  check_fluence(fluence)
   if (!is.numeric(flux) || !length(flux) || any(!is.finite(flux)) ||
-      any(flux < 1) || (output != "TTS2" && any(flux == 1))) {
+    any(flux < 1) || (output != "TTS2" && any(flux == 1))) {
     stop("Use finite flux > 1 n/cm^2/s (>= 1 for TTS2).", call. = FALSE)
   }
 
-  if (temperature_unit == "Fahrenheit") {
-    temperature <- unitconv$F_to_C(temperature)
-  }
-  tr <- (1.8 * temperature + 32) / 550
+  if (temperature_unit == "Celsius") temperature <- unitconv$C_to_F(temperature)
+  tr <- temperature / 550
   if (any(!is.finite(tr)) || any(tr <= 0)) {
     stop("The temperature ratio in Eq. B-5a must be positive.", call. = FALSE)
   }

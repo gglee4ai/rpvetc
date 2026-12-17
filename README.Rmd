@@ -80,8 +80,28 @@ devtools::install_github("gglee4ai/rpvetc")
 
 ## Usage
 
-Once installed, you can use `rpvetc` to estimate embrittlement properties such as **TTS (Temperature Transition Shift)**, 
-**CF (Chemistry Factor)**, **FF (Fluence Factor)**, and **Standard Deviation (SD)**.
+Enter compositions in wt%, fluence in n/cm² and flux in n/cm²/s. Use
+`temperature_unit` for irradiation temperature and `output_unit` for
+temperature differences. Both default to Celsius. A change of 10 °C
+equals a change of 18 °F. The fluence factor (FF) is dimensionless.
+
+### Choosing a historical correlation
+
+These models return the transition temperature shift (TTS) by default.
+Use `output = "CF"` for the chemistry factor or `output = "FF"` for the
+fluence factor. Their product gives TTS.
+
+| Function | Product form | Meaning of `output = "SD"` |
+|---|---|---|
+| `Guthrie_1982()` | One common equation, omit `product_form` | Unavailable |
+| `Guthrie_1983()`, `Guthrie_1984()` | Plate or weld | Published residual SD |
+| `Odette_1984()` | Base or weld | Unavailable |
+| `Randall_1986_Guthrie()`, `Randall_1986_Odette()` | Base or weld | SD quoted by Randall |
+| `RG199R2_1988()` | Base or weld | Nominal shift SD before the margin cap |
+
+Use `"W"` for welds. For these correlations, `"B"`, `"P"` and `"F"` select
+the same base metal or plate equation. Randall's rounded coefficients
+can give different predictions from the original 1984 equations.
 
 ### Example: Computing TTS using ASTM E900-15e2
 This example demonstrates how to use the `ASTM_E900_15` function to estimate the **TTS (TTS1 + TTS2)** for a plate material:
@@ -119,7 +139,7 @@ RG199R2_1988("W", Cu = 0.2, Ni = 0.6, fluence = fluence)
 
 For the margin, supply CF, shift SD and initial reference temperature SD
 in the same input unit. The default `sd_initial = 0` preserves the
-shift-only margin. Use `RG199R2_P21()` for surveillance-based estimates.
+shift-only margin. Only the shift SD is capped at half the predicted TTS.
 
 ```{r}
 cf <- RG199R2_P11("W", Cu = 0.2, Ni = 0.6)
@@ -127,12 +147,21 @@ sd_shift <- RG199R2_P11("W", output = "SD")
 RG199R2_TTS(cf, fluence, sd_shift, output = "Margin", sd_initial = 5)
 ```
 
+For surveillance data from one material, `RG199R2_P21()` fits CF through
+the origin using measured shifts and their fluence factors. With
+`output = "SD"` it checks the maximum absolute residual against the
+nominal SD. It returns half the nominal SD up to that limit and the full
+SD above it. Assess the other credibility criteria separately.
+
 ## Model References
-- **Regulatory Guide 1.99 Rev. 2 (1988)**
+- **NUREG/CR-2805, Vol. 2 (1982)**
+- **HEDL-SA-3011 (1983)**
 - **NUREG/CR-3391, Vol. 2 (April 1984)**
+- **EPRI NP-3319 (1984)**
+- **Randall (1986), Basis for Revision 2 of Regulatory Guide 1.99, p. 153**
+- **Regulatory Guide 1.99 Rev. 2 (1988)**
 - **ASTM E900-15e2 (2015)**
 - **MRP-462 (2021)**
-- **EPRI NP-3319 (1984)**
 
 For more details on each model, refer to the corresponding documentation.
 

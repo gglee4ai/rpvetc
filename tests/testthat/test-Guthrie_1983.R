@@ -41,8 +41,10 @@ test_that("SD uses the published residual SD for each product", {
   sd_F <- c(15.56, 15.56, 15.56, 26.42)
   expect_equal(Guthrie_1983(form, output = "SD", output_unit = "F"), sd_F)
   expect_equal(Guthrie_1983(form, output = "SD"), sd_F * 5 / 9)
-  expect_equal(Guthrie_1983("W", fluence = 1:2, output = "SD"),
-               rep(26.42 * 5 / 9, 2))
+  expect_equal(
+    Guthrie_1983("W", fluence = 1:2, output = "SD"),
+    rep(26.42 * 5 / 9, 2)
+  )
 })
 
 test_that("legacy positional units cannot silently select a factor", {

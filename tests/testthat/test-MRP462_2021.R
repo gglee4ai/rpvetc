@@ -2,12 +2,14 @@ test_that("B-5a의 Cu 승수는 최종 TTS에서만 적용한다", {
   cu <- c(0, 0.046, 0.2, 0.3, 0.4)
   term <- function(output) {
     MRP462_2021("P", cu, 0.18, 1.36, 0.012, 290, 2.56894e18, 1e13,
-                output, output_unit = "Fahrenheit")
+      output,
+      output_unit = "Fahrenheit"
+    )
   }
   expect_equal(term("TTS1"), rep(262.07175201, 5))
   expect_equal(term("TTS2"), rep(16.90037071, 5))
   expect_equal(term("TTS"), c(0, 0, 0.154, 0.254, 0.254) * term("TTS1") +
-                 term("TTS2"))
+    term("TTS2"))
 })
 
 test_that("두 모델의 항별 기여분과 최종 TTS가 일치한다", {
@@ -29,16 +31,20 @@ test_that("두 모델의 항별 기여분과 최종 TTS가 일치한다", {
     }
     for (unit in c("Celsius", "Fahrenheit")) {
       calc <- function(fn, item) {
-        do.call(fn, c(args, list(output = item, output_unit = unit,
-                                 temperature_unit = input)))
+        do.call(fn, c(args, list(
+          output = item, output_unit = unit,
+          temperature_unit = input
+        )))
       }
       total <- calc(MRP462_2021, "TTS")
       expected <- if (unit == "Celsius") reference else reference * 1.8
       expect_lt(max(abs(total - expected)), 1e-10)
       expect_lt(max(abs(total - calc(E900_15_flux, "TTS"))), 1e-10)
       expect_equal(calc(MRP462_2021, "TTS2"), calc(E900_15_flux, "TTS1"))
-      expect_equal(effective_cu * calc(MRP462_2021, "TTS1"),
-                   calc(E900_15_flux, "TTS2"))
+      expect_equal(
+        effective_cu * calc(MRP462_2021, "TTS1"),
+        calc(E900_15_flux, "TTS2")
+      )
     }
   }
 })

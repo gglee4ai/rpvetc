@@ -4,7 +4,7 @@
 #' The printed coefficients are used without refitting or a lower bound.
 #'
 #' @param Cu,Ni Copper and nickel in weight percent, required for CF and TTS.
-#' @param fluence Neutron fluence above 1 MeV in n/cm^2, required for FF and TTS.
+#' @param fluence Neutron fluence above 1 MeV in n/cm^2 for FF and TTS.
 #' @param output Temperature shift ("TTS"), chemistry factor ("CF"), or
 #'   dimensionless fluence factor ("FF").
 #' @param output_unit Temperature difference unit for CF and TTS.
@@ -26,21 +26,25 @@ Guthrie_1982 <- function(Cu = NULL, Ni = NULL, fluence = NULL,
   output_unit <- match.arg(output_unit)
 
   if (output != "FF") {
-    stopifnot(is.numeric(Cu), length(Cu) > 0, all(Cu >= 0 & Cu <= 100))
-    stopifnot(is.numeric(Ni), length(Ni) > 0, all(Ni >= 0 & Ni <= 100))
+    check_cu_ni(Cu, Ni)
     x <- expand_vectors(Cu = Cu, Ni = Ni)
-    cf <- ifelse(x$Cu == 0, -28.5,
-                 -28.5 + 521 * x$Cu + 449 * x$Cu * tanh(0.277 * x$Ni / x$Cu))
-    if (output_unit == "Celsius") cf <- unitconv$dF_to_dC(cf)
-    if (output == "CF") return(unname(cf))
+    cf <- ifelse(
+      x$Cu == 0, -28.5,
+      -28.5 + 521 * x$Cu + 449 * x$Cu * tanh(0.277 * x$Ni / x$Cu)
+    )
+  }
+  if (output != "CF") {
+    check_fluence(fluence)
+    f <- fluence / 1e19
+    ff <- f^(0.262 - 0.030847 * log(f))
+    if (output == "FF") {
+      return(unname(ff))
+    }
+    x <- expand_vectors(cf = cf, ff = ff)
+    tts <- x$cf * x$ff
   }
 
-  stopifnot(is.numeric(fluence), length(fluence) > 0,
-            all(is.finite(fluence) & fluence >= 0))
-  f <- fluence / 1e19
-  ff <- f^(0.262 - 0.030847 * log(f))
-  if (output == "FF") return(unname(ff))
-
-  x <- expand_vectors(cf = cf, ff = ff)
-  unname(x$cf * x$ff)
+  value <- if (output == "CF") cf else tts
+  if (output_unit == "Celsius") value <- unitconv$dF_to_dC(value)
+  unname(value)
 }

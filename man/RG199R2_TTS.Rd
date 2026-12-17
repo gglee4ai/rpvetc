@@ -2,7 +2,7 @@
 % Please edit documentation in R/RG199R2_TTS.R
 \name{RG199R2_TTS}
 \alias{RG199R2_TTS}
-\title{General Embrittlement Property Calculator (Direct CF/Fluence/SD Input)}
+\title{RG 1.99 Rev. 2 (1988) shift, fluence factor and margin}
 \usage{
 RG199R2_TTS(
   cf = NULL,
@@ -16,53 +16,40 @@ RG199R2_TTS(
 )
 }
 \arguments{
-\item{cf}{Numeric vector. Chemistry Factor (in degrees). Required for \code{"TTS"} and \code{"Margin"}.}
+\item{cf}{Chemistry factor for TTS or margin, in \code{input_unit}.}
 
-\item{fluence}{Numeric vector. Neutron fluence in n/cm². Required for all output types.}
+\item{fluence}{Finite, non-negative neutron fluence above 1 MeV in n/cm^2.}
 
-\item{sd}{Numeric vector. Standard deviation of the shift (in degrees). Required for \code{"Margin"}.}
+\item{sd}{Shift standard deviation for the margin, in \code{input_unit}.
+Only this SD is capped at half the predicted TTS.}
 
-\item{output}{Character string. One of \code{"TTS"}, \code{"FF"}, or \code{"Margin"}.}
+\item{output}{Temperature shift ("TTS"), fluence factor ("FF") or "Margin".}
 
-\item{output_unit}{Character. Unit of the returned result. Either \code{"Celsius"} (default) or \code{"Fahrenheit"}.}
+\item{output_unit}{Unit for the shift and margin.}
 
-\item{input_unit}{Unit of the temperature differences in \code{cf},
-\code{sd} and \code{sd_initial}. Defaults to degrees Celsius.}
+\item{input_unit}{Unit for \code{cf}, \code{sd} and \code{sd_initial}.}
 
-\item{use_names}{Logical. If \code{TRUE}, preserves input names in the output. Default is \code{FALSE}.}
+\item{use_names}{Keep names on the result when available.}
 
-\item{sd_initial}{Standard deviation of the initial reference temperature,
-used only for \code{"Margin"}. Zero retains the shift-only margin.}
+\item{sd_initial}{Standard deviation of the initial reference temperature.
+Zero gives the shift-only margin. Ignored for TTS and FF.}
 }
 \value{
-A numeric vector of computed values. Units depend on \code{output_unit}. If \code{output = "FF"}, result is unitless.
+A numeric vector. FF is dimensionless.
 }
 \description{
-Computes embrittlement-related properties—Transition Temperature Shift (TTS),
-Fluence Factor (FF), or Regulatory Margin—based on user-supplied Chemistry Factor (CF),
-fluence, and standard deviation (SD) values.
-}
-\details{
-This function does not rely on Position 1.1 or 2.1 models. It is intended for use
-when CF, SD, and fluence are externally obtained or precomputed.
-
-RG 1.99 Rev. 2 (1988), Position 1.1, Eqs. (2) and (4).
-The shift standard deviation is capped at half the predicted shift
-before combining it with \code{sd_initial} in quadrature.
+Calculates TTS from a chemistry factor and fluence using Eq. (2).
+The margin in Eq. (4) combines the initial reference temperature SD
+and the shift SD in quadrature, then multiplies the result by two.
 }
 \examples{
-# Compute TTS in Celsius
-RG199R2_TTS(cf = 100, fluence = 3e19, output = "TTS",
-        input_unit = "Fahrenheit", output_unit = "Celsius")
-
-# Compute Fluence Factor
-RG199R2_TTS(fluence = 5e19, output = "FF")
-
-# Compute Regulatory Margin
-RG199R2_TTS(cf = 80, fluence = 2e19, sd = 17, sd_initial = 10,
-            input_unit = "Fahrenheit", output = "Margin")
-
+RG199R2_TTS(cf = 100, fluence = c(1e18, 1e19))
+RG199R2_TTS(80, 2e19, 17, "Margin", input_unit = "F", sd_initial = 10)
+}
+\references{
+U.S. NRC, Radiation Embrittlement of Reactor Vessel Materials,
+Regulatory Guide 1.99, Revision 2, May 1988, pp. 1.99-3 to 1.99-5.
 }
 \seealso{
-\code{\link{RG199R2_P11}}, \code{\link{RG199R2_P21}}
+\code{\link[=RG199R2_1988]{RG199R2_1988()}}, \code{\link[=RG199R2_P11]{RG199R2_P11()}}, \code{\link[=RG199R2_P21]{RG199R2_P21()}}
 }

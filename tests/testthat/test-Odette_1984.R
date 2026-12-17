@@ -3,8 +3,20 @@ fNP3319 <- function(...) NP3319(..., output_unit = "F")
 test_that("검증된 SD가 없으면 임시값을 반환하지 않는다", {
   expect_error(NP3319("B", output = "SD"), "SD")
   expect_error(fNP3319(c("P", "W"), output = "SD"), "SD")
-  expect_equal(NP3319("W", fluence = 1e18, output = "FF"),
-               fNP3319("W", fluence = 1e18, output = "FF"))
+  expect_equal(
+    NP3319("W", fluence = 1e18, output = "FF"),
+    fNP3319("W", fluence = 1e18, output = "FF")
+  )
+})
+
+test_that("극저조사량에서도 용접재 FF의 저조사량 극한이 유지된다", {
+  f <- 1e-19
+  limit <- (f / 0.11)^1.36 * f^0.18
+  for (model in list(Odette_1984, Randall_1986_Odette)) {
+    ff <- model("W", fluence = 1, output = "FF")
+    expect_equal(ff / limit, 1)
+    expect_error(model("W", fluence = Inf, output = "FF"), "fluence")
+  }
 })
 
 ## 단일값 계산
