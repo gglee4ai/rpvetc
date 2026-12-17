@@ -2,9 +2,19 @@
 % Please edit documentation in R/Guthrie_1984.R
 \name{Guthrie_1984}
 \alias{Guthrie_1984}
+\alias{CR3391V2_1984}
 \title{Guthrie (1984) plate and weld Charpy trend curves}
 \usage{
 Guthrie_1984(
+  product_form,
+  Cu = NULL,
+  Ni = NULL,
+  fluence = NULL,
+  output = c("TTS", "CF", "FF", "SD"),
+  output_unit = c("Celsius", "Fahrenheit")
+)
+
+CR3391V2_1984(
   product_form,
   Cu = NULL,
   Ni = NULL,

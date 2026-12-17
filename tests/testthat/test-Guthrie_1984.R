@@ -23,3 +23,7 @@ test_that("limiting values and scalar expansion follow package conventions", {
   expect_error(Guthrie_1984("X", output = "SD"))
   expect_error(Guthrie_1984("P", 1:2, 1:3, 1e18))
 })
+
+test_that("CR3391 Vol. 2는 Guthrie_1984와 같은 식이다", {
+  expect_identical(Guthrie_1984, CR3391V2_1984)
+})

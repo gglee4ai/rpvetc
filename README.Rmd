@@ -24,13 +24,50 @@ The **rpvetc** package provides models for predicting Reactor Pressure Vessel (R
 based on multiple regulatory and research models. This package is designed for engineers and researchers 
 working in the field of nuclear materials, allowing them to assess the effects of neutron irradiation on RPV materials.
 
-The package includes various embrittlement models such as:
+## Model naming
 
-- **Regulatory Guide 1.99 Rev. 2 (RG199R2)**
-- **NUREG/CR-3391 (CR3391)**
-- **ASTM E900-15e2 (E900_15)**
-- **ASTM E900-15e2 with MRP-462 Flux Effects (E900_15_flux)**
-- **Odette’s Model in EPRI NP-3319 (NP3319)**
+Research models use the lead author's surname and year. The R file uses
+the same stem. When one paper presents several models, append the model
+name, as in `Randall_1986_Guthrie()` and `Randall_1986_Odette()`.
+
+Report identifiers are aliases for the same calculation. Append the
+publication year after an underscore. Use `V` for volume and `R` for
+revision when needed to identify the source.
+
+| Primary function | Report alias | Earlier name |
+|---|---|---|
+| `Guthrie_1984()` | `CR3391V2_1984()` | `CR3391()` |
+| `Odette_1984()` | `NP3319_1984()` | `NP3319()` |
+
+For compatibility, `CR3391()` defaults to plate when calculating FF
+without a product form. Regulatory Guide 1.99 Rev. 2 functions keep
+the `RG199R2_` prefix.
+
+### E900 implementations
+
+The `ASTM_` prefix identifies an implementation of the equations and
+numerical coefficients printed in the standard. The `15` in E900-15
+already identifies the 2015 edition, so the year is included only once.
+The prefix describes the source of the calculation and does not imply
+ASTM endorsement of this R package.
+
+| Function | Calculation source |
+|---|---|
+| `ASTM_E900_15()` | ASTM E900-15e2 as printed. Use this for calculations following the standard. |
+| `E900_15_plotter()` | Mark Kirk's PLOTTER Excel/VBA implementation. Retained for reproducing spreadsheet results. |
+| `E900_15_flux()` | E900-Flux model from EPRI MRP-462 (2021), Appendix B, Eq. B-5a. Includes neutron flux and its own fitted coefficients. |
+| `MRP462_2021()` | The same total shift, with the term numbering and copper multiplier of Eq. B-5a. |
+
+For `E900_15_flux()`, compare components by mechanism. The R output
+`TTS1` is the matrix damage contribution (the report's TTS₂ term).
+The R output `TTS2` includes the copper multiplier on the report's TTS₁
+term. Both outputs include the temperature difference conversion for
+the requested unit. Their sum gives `TTS`.
+
+For `MRP462_2021()`, combine the two outputs in the same unit as
+`TTS = pmax(pmin(Cu, 0.30) - 0.046, 0) * TTS1 + TTS2`. Use
+`output_unit = "Fahrenheit"` to inspect the terms before the 5/9
+conversion in Eq. B-5a.
 
 ## Installation
 
@@ -47,17 +84,16 @@ Once installed, you can use `rpvetc` to estimate embrittlement properties such a
 **CF (Chemistry Factor)**, **FF (Fluence Factor)**, and **Standard Deviation (SD)**.
 
 ### Example: Computing TTS using ASTM E900-15e2
-This example demonstrates how to use the `E900_15` function to estimate the **TTS (TTS1 + TTS2)** for a plate material:
+This example demonstrates how to use the `ASTM_E900_15` function to estimate the **TTS (TTS1 + TTS2)** for a plate material:
 
 ```{r}
 library(rpvetc)
 
 # Compute TTS for a plate material under neutron irradiation
-E900_15(
+ASTM_E900_15(
   product_form = "P", Cu = 0.2, Ni = 0.18, Mn = 1.36,
   P = 0.012, temperature = 290, fluence = 2.56894e18
 )
-# Expected output: 31.74387
 ```
 
 ### Example: Considering Flux Effects in TTS Calculation
@@ -68,7 +104,6 @@ E900_15_flux(
   product_form = "P", Cu = 0.2, Ni = 0.18, Mn = 1.36,
   P = 0.012, temperature = 290, fluence = 2.56894e18, flux = 1e13
 )
-# Expected output: 31.81079
 ```
 
 ### Example: Using Regulatory Guide 1.99 Rev. 2
@@ -76,10 +111,10 @@ To compute **Chemistry Factor (CF)** and **Fluence Factor (FF)** based on **RG19
 
 ```{r}
 # Compute CF from tabulated values
-RG199R2(product_form = "B", Cu = 0.2, Ni = 0.2, fluence = 1e19, output = "CF")
+RG199R2_P11(product_form = "B", Cu = 0.2, Ni = 0.2, output = "CF")
 
 # Compute FF based on neutron fluence
-RG199R2(fluence = 1e19, output = "FF")
+RG199R2_TTS(fluence = 1e19, output = "FF")
 ```
 
 ## Model References

@@ -12,6 +12,7 @@
 #' At zero copper, CF and TTS use their limiting value of zero, including
 #' when nickel is also zero. FF is independent of composition.
 #'
+#' @details The recommended weld factor matches Randall (1986, p. 153).
 #' @param product_form Character vector. One of \code{"B"}, \code{"F"}, \code{"P"}, or \code{"W"}.
 #'   \code{"F"} (forgings) and \code{"P"} (plates) are treated as base metal (\code{"B"}).
 #' @param Cu Numeric vector. Copper content in weight percent (wt%). Must be between 0 and 100.
@@ -33,26 +34,26 @@
 #'
 #' @examples
 #' # Compute TTS in Celsius
-#' NP3319(
+#' Odette_1984(
 #'   product_form = "B", Cu = 0.1, Ni = 0.6, fluence = 1e19,
 #'   output = "TTS", output_unit = "Celsius"
 #' )
 #'
 #' # Compute CF in Fahrenheit
-#' NP3319(
+#' Odette_1984(
 #'   product_form = "W", Cu = 0.2, Ni = 0.5,
 #'   output = "CF", output_unit = "Fahrenheit"
 #' )
 #'
 #' # Compute FF for fluence only
-#' NP3319(
+#' Odette_1984(
 #'   product_form = "F", fluence = 1e19,
 #'   output = "FF"
 #' )
 #'
-#' @seealso \code{\link{CR3391}}, \code{\link{RG199R2_TTS}}
+#' @seealso \code{\link{CR3391}}, \code{\link{RG199R2_1988_TTS}}
 #' @export
-NP3319 <- function(product_form = NULL,
+Odette_1984 <- function(product_form = NULL,
                    Cu = NULL,
                    Ni = NULL,
                    fluence = NULL,
@@ -60,7 +61,7 @@ NP3319 <- function(product_form = NULL,
                    output_unit = c("Celsius", "Fahrenheit")) {
   # Input requirement checks
   if (identical(output, "SD")) {
-    stop("NP3319 does not support 'SD'. No verified SD is available.",
+    stop("Odette_1984 does not support 'SD'. No verified SD is available.",
          call. = FALSE)
   }
   output <- match.arg(output, several.ok = FALSE)
@@ -138,3 +139,11 @@ NP3319 <- function(product_form = NULL,
 
   unname(result)
 }
+
+#' @rdname Odette_1984
+#' @export
+NP3319_1984 <- Odette_1984
+
+#' @rdname Odette_1984
+#' @export
+NP3319 <- Odette_1984

@@ -89,3 +89,17 @@ test_that("제품 형태와 조사량이 다른 벡터의 TTS를 섭씨로 계�
   y <- c(18.82, 22.31, 68.07)
   expect_equal(round(test1, 2), y)
 })
+
+test_that("Odette_1984는 NP3319와 동일하고 용접재는 Randall 식과 일치한다", {
+  expect_identical(Odette_1984, NP3319)
+  expect_identical(Odette_1984, NP3319_1984)
+  f <- c(0, 0.1, 1, 6, 8.84) * 1e19
+  for (item in c("CF", "FF", "TTS")) {
+    for (unit in c("Celsius", "Fahrenheit")) {
+      expect_equal(
+        Odette_1984("W", 0.36, 0.78, f, item, unit),
+        Randall_1986_Odette("W", 0.36, 0.78, f, item, unit)
+      )
+    }
+  }
+})
