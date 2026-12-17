@@ -96,5 +96,5 @@ Odette_1984(
 
 }
 \seealso{
-\code{\link{CR3391}}, \code{\link{RG199R2_1988_TTS}}
+\code{\link[=CR3391]{CR3391()}}, \code{\link[=RG199R2_1988]{RG199R2_1988()}}
 }

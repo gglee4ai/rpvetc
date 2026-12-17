@@ -14,8 +14,14 @@
 #' @param sd Numeric vector. Standard deviation of the shift (in degrees). Required for \code{"Margin"}.
 #' @param output Character string. One of \code{"TTS"}, \code{"FF"}, or \code{"Margin"}.
 #' @param output_unit Character. Unit of the returned result. Either \code{"Celsius"} (default) or \code{"Fahrenheit"}.
-#' @param input_unit Character. Unit of the input values (\code{cf} and \code{sd}). Either \code{"Celsius"} (default) or \code{"Fahrenheit"}.
+#' @param input_unit Unit of the temperature differences in \code{cf},
+#'   \code{sd} and \code{sd_initial}. Defaults to degrees Celsius.
 #' @param use_names Logical. If \code{TRUE}, preserves input names in the output. Default is \code{FALSE}.
+#' @param sd_initial Standard deviation of the initial reference temperature,
+#'   used only for \code{"Margin"}. Zero retains the shift-only margin.
+#' @details RG 1.99 Rev. 2 (1988), Position 1.1, Eqs. (2) and (4).
+#'   The shift standard deviation is capped at half the predicted shift
+#'   before combining it with \code{sd_initial} in quadrature.
 #'
 #' @return A numeric vector of computed values. Units depend on \code{output_unit}. If \code{output = "FF"}, result is unitless.
 #'
@@ -28,8 +34,8 @@
 #' RG199R2_TTS(fluence = 5e19, output = "FF")
 #'
 #' # Compute Regulatory Margin
-#' RG199R2_TTS(cf = 80, fluence = 2e19, sd = 17,
-#'         input_unit = "Fahrenheit", output = "Margin")
+#' RG199R2_TTS(cf = 80, fluence = 2e19, sd = 17, sd_initial = 10,
+#'             input_unit = "Fahrenheit", output = "Margin")
 #'
 #' @seealso \code{\link{RG199R2_P11}}, \code{\link{RG199R2_P21}}
 #' @export
@@ -39,7 +45,8 @@ RG199R2_TTS <- function(cf = NULL, # for TTS, Margin
                     output = c("TTS", "FF", "Margin"),
                     output_unit = c("Celsius", "Fahrenheit"),
                     input_unit = c("Celsius", "Fahrenheit"),
-                    use_names = FALSE) {
+                    use_names = FALSE,
+                    sd_initial = 0) {
   # Match and validate input arguments
   output <- match.arg(output, several.ok = FALSE)
   output_unit <- match.arg(output_unit, several.ok = FALSE)
@@ -69,9 +76,15 @@ RG199R2_TTS <- function(cf = NULL, # for TTS, Margin
   if (!is.null(sd)) {
     stopifnot(is.numeric(sd), all(sd >= 0))
   }
+  if (output == "Margin") {
+    stopifnot(is.numeric(sd_initial), length(sd_initial) > 0,
+              all(is.finite(sd_initial) & sd_initial >= 0))
+  }
 
   # Broadcast shorter vectors to match lengths
-  expanded <- expand_vectors(cf, fluence, sd)
+  expanded <- expand_vectors(
+    cf, fluence, sd, if (output == "Margin") sd_initial
+  )
   cf <- expanded[[1]]
   fl <- expanded[[2]]
   sd <- expanded[[3]]
@@ -81,7 +94,7 @@ RG199R2_TTS <- function(cf = NULL, # for TTS, Margin
     output,
     "TTS" = rg199r2_tts(cf, fl),
     "FF" = rg199r2_ff(fl),
-    "Margin" = rg199r2_margin(cf, fl, sd)
+    "Margin" = rg199r2_margin(cf, fl, sd, expanded[[4]])
   )
 
   if (output != "FF" && input_unit != output_unit) {
@@ -110,11 +123,11 @@ rg199r2_ff <- function(fluence) {
 }
 
 
-# Marging from CF and fluence, SD
-rg199r2_margin <- function(cf, fluence, sd) {
+# Position 1.1, Eq. (4)
+rg199r2_margin <- function(cf, fluence, sd, sd_initial) {
   tts <- rg199r2_tts(cf, fluence)
-  margin <- 2 * sd # Margin is 2 * SD
-  ifelse(margin > tts, tts, margin) # The smaller of TTS or Margin
+  sd_delta <- ifelse(sd > tts / 2, tts / 2, sd)
+  2 * sqrt(sd_initial^2 + sd_delta^2)
 }
 
 
@@ -126,6 +139,10 @@ rg199r2_margin <- function(cf, fluence, sd) {
 #' Regulatory Guide 1.99 Rev. 2 (1988), specifically Position 1.1. This model
 #' uses tabulated Chemistry Factors (CF) derived from copper and nickel content
 #' and fixed Standard Deviations (SD) based on product form.
+#'
+#' @details For CF, the package interpolates linearly in Cu and then Ni.
+#'   Values above the table limits use 0.40 wt% Cu or 1.20 wt% Ni,
+#'   with one message per affected element. See Position 1.3 for limitations.
 #'
 #' @param product_form Character vector. One of \code{"B"} (base), \code{"F"} (forging),
 #'   \code{"P"} (plate), or \code{"W"} (weld). \code{"F"} and \code{"P"} are internally
@@ -197,16 +214,15 @@ RG199R2_P11 <- function(product_form,
 
 # P1.1 CF
 rg199r2_p11_cf_degF <- function(product_form, Cu, Ni) {
-  product_form <- to_baseweld(product_form)
-  n <- length(product_form)
-  cf <- numeric(n)
-  for (i in seq_len(n)) {
-    pf <- product_form[i]
-    cu <- Cu[i]
-    ni <- Ni[i]
+  weld <- to_baseweld(product_form) == "W"
+  n_cu <- sum(Cu > 0.40)
+  n_ni <- sum(Ni > 1.20)
+  if (n_cu > 0) message("Cu capped at 0.40 wt% for CF (n = ", n_cu, ").")
+  if (n_ni > 0) message("Ni capped at 1.20 wt% for CF (n = ", n_ni, ").")
 
-    cf[i] <- if (pf == "B") rg199r2_p11_cf_base(cu, ni) else rg199r2_p11_cf_weld(cu, ni)
-  }
+  cf <- numeric(length(weld))
+  if (any(!weld)) cf[!weld] <- rg199r2_p11_cf_base(Cu[!weld], Ni[!weld])
+  if (any(weld)) cf[weld] <- rg199r2_p11_cf_weld(Cu[weld], Ni[weld])
   cf
 }
 
@@ -220,7 +236,7 @@ rg199r2_p11_sd_degF <- function(product_form) {
 
 
 # P1.1 CF base table
-rg199r2_p11_cf_base <- function(Cu, Ni) { # not vectorized
+rg199r2_p11_cf_base <- function(Cu, Ni) {
   cf_base <- matrix(
     c(
       20, 20, 20, 20, 22, 25, 28, 31, 34, 37, 41, 45, 49,
@@ -257,7 +273,7 @@ rg199r2_p11_cf_base <- function(Cu, Ni) { # not vectorized
 
 
 # P1.1 CF weld table
-rg199r2_p11_cf_weld <- function(Cu, Ni) { # not vectorized
+rg199r2_p11_cf_weld <- function(Cu, Ni) {
   cf_weld <- matrix(
     c(
       20, 20, 21, 22, 24, 26, 29, 32, 36, 40, 44, 49, 52, 58,
@@ -294,57 +310,17 @@ rg199r2_p11_cf_weld <- function(Cu, Ni) { # not vectorized
 }
 
 
-# interpolated 2d
+# Interpolate Cu down each column, then Ni across each input's row.
 interp2d_linear <- function(x_values, y_values, table, x, y) {
-  # Clamp x to [min, max]
-  if (x < min(x_values)) {
-    message(sprintf("x=%g is below range. Clamped to x=%g.", x, min(x_values)))
-    x <- min(x_values)
-  } else if (x > max(x_values)) {
-    message(sprintf("x=%g is above range. Clamped to x=%g.", x, max(x_values)))
-    x <- max(x_values)
+  at_y <- matrix(NA_real_, nrow = length(y), ncol = length(x_values))
+  for (j in seq_along(x_values)) {
+    at_y[, j] <- stats::approx(
+      y_values, table[, j], y, rule = 2, ties = "ordered"
+    )$y
   }
-
-  # Clamp y to [min, max]
-  if (y < min(y_values)) {
-    message(sprintf("y=%g is below range. Clamped to y=%g.", y, min(y_values)))
-    y <- min(y_values)
-  } else if (y > max(y_values)) {
-    message(sprintf("y=%g is above range. Clamped to y=%g.", y, max(y_values)))
-    y <- max(y_values)
-  }
-
-  # Find the indices of x and y surrounding the input coordinates
-  x1_idx <- max(which(x_values <= x))
-  x2_idx <- min(which(x_values >= x))
-  y1_idx <- max(which(y_values <= y))
-  y2_idx <- min(which(y_values >= y))
-
-  # Retrieve the corner values from the table
-  x1 <- x_values[x1_idx]
-  x2 <- x_values[x2_idx]
-  y1 <- y_values[y1_idx]
-  y2 <- y_values[y2_idx]
-
-  Q11 <- table[y1_idx, x1_idx]
-  Q12 <- table[y2_idx, x1_idx]
-  Q21 <- table[y1_idx, x2_idx]
-  Q22 <- table[y2_idx, x2_idx]
-
-  # Perform linear interpolation
-  if (x1 == x2 && y1 == y2) {
-    interpolated_value <- Q11
-  } else if (x1 == x2) {
-    interpolated_value <- Q11 + (Q12 - Q11) * (y - y1) / (y2 - y1)
-  } else if (y1 == y2) {
-    interpolated_value <- Q11 + (Q21 - Q11) * (x - x1) / (x2 - x1)
-  } else {
-    interpolated_value <- (Q11 * (x2 - x) * (y2 - y) +
-      Q21 * (x - x1) * (y2 - y) +
-      Q12 * (x2 - x) * (y - y1) +
-      Q22 * (x - x1) * (y - y1)) / ((x2 - x1) * (y2 - y1))
-  }
-  interpolated_value
+  vapply(seq_along(x), function(i) {
+    stats::approx(x_values, at_y[i, ], x[i], rule = 2, ties = "ordered")$y
+  }, numeric(1))
 }
 
 

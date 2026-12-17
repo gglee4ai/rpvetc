@@ -31,8 +31,8 @@ revision when needed to identify the source.
 | `Odette_1984()`  | `NP3319_1984()`   | `NP3319()`   |
 
 For compatibility, `CR3391()` defaults to plate when calculating FF
-without a product form. Regulatory Guide 1.99 Rev. 2 functions keep the
-`RG199R2_` prefix.
+without a product form. `RG199R2_1988()` implements Position 1.1 of
+Regulatory Guide 1.99 Rev. 2. Its helpers keep the `RG199R2_` prefix.
 
 ### E900 implementations
 
@@ -108,17 +108,25 @@ E900_15_flux(
 
 ### Example: Using Regulatory Guide 1.99 Rev. 2
 
-To compute **Chemistry Factor (CF)** and **Fluence Factor (FF)** based
-on **RG199R2**, use:
+`RG199R2_1988()` returns TTS by default and also supports CF, FF and
+nominal SD. Use `RG199R2_fluence()` to calculate fluence at a depth in
+inches from the inner wetted surface. Both fluences are in n/cm².
 
 ``` r
-# Compute CF from tabulated values
-RG199R2_P11(product_form = "B", Cu = 0.2, Ni = 0.2, output = "CF")
-#> [1] 56.66667
+fluence <- RG199R2_fluence(1e19, depth_in = c(0, 1, 2))
+RG199R2_1988("W", Cu = 0.2, Ni = 0.6, fluence = fluence)
+#> [1] 88.88889 82.90419 76.93655
+```
 
-# Compute FF based on neutron fluence
-RG199R2_TTS(fluence = 1e19, output = "FF")
-#> [1] 1
+For the margin, supply CF, shift SD and initial reference temperature SD
+in the same input unit. The default `sd_initial = 0` preserves the
+shift-only margin. Use `RG199R2_P21()` for surveillance-based estimates.
+
+``` r
+cf <- RG199R2_P11("W", Cu = 0.2, Ni = 0.6)
+sd_shift <- RG199R2_P11("W", output = "SD")
+RG199R2_TTS(cf, fluence, sd_shift, output = "Margin", sd_initial = 5)
+#> [1] 32.67876 32.67876 32.67876
 ```
 
 ## Model References

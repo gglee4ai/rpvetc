@@ -51,7 +51,7 @@
 #'   output = "FF"
 #' )
 #'
-#' @seealso \code{\link{CR3391}}, \code{\link{RG199R2_1988_TTS}}
+#' @seealso [CR3391()], [RG199R2_1988()]
 #' @export
 Odette_1984 <- function(product_form = NULL,
                    Cu = NULL,

@@ -45,6 +45,11 @@ Regulatory Guide 1.99 Rev. 2 (1988), specifically Position 1.1. This model
 uses tabulated Chemistry Factors (CF) derived from copper and nickel content
 and fixed Standard Deviations (SD) based on product form.
 }
+\details{
+For CF, the package interpolates linearly in Cu and then Ni.
+Values above the table limits use 0.40 wt\% Cu or 1.20 wt\% Ni,
+with one message per affected element. See Position 1.3 for limitations.
+}
 \examples{
 # Calculate Chemistry Factor in Fahrenheit
 RG199R2_P11(product_form = "B", Cu = 0.2, Ni = 0.8, output = "CF", output_unit = "Fahrenheit")

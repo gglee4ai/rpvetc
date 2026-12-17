@@ -11,7 +11,8 @@ RG199R2_TTS(
   output = c("TTS", "FF", "Margin"),
   output_unit = c("Celsius", "Fahrenheit"),
   input_unit = c("Celsius", "Fahrenheit"),
-  use_names = FALSE
+  use_names = FALSE,
+  sd_initial = 0
 )
 }
 \arguments{
@@ -25,9 +26,13 @@ RG199R2_TTS(
 
 \item{output_unit}{Character. Unit of the returned result. Either \code{"Celsius"} (default) or \code{"Fahrenheit"}.}
 
-\item{input_unit}{Character. Unit of the input values (\code{cf} and \code{sd}). Either \code{"Celsius"} (default) or \code{"Fahrenheit"}.}
+\item{input_unit}{Unit of the temperature differences in \code{cf},
+\code{sd} and \code{sd_initial}. Defaults to degrees Celsius.}
 
 \item{use_names}{Logical. If \code{TRUE}, preserves input names in the output. Default is \code{FALSE}.}
+
+\item{sd_initial}{Standard deviation of the initial reference temperature,
+used only for \code{"Margin"}. Zero retains the shift-only margin.}
 }
 \value{
 A numeric vector of computed values. Units depend on \code{output_unit}. If \code{output = "FF"}, result is unitless.
@@ -40,6 +45,10 @@ fluence, and standard deviation (SD) values.
 \details{
 This function does not rely on Position 1.1 or 2.1 models. It is intended for use
 when CF, SD, and fluence are externally obtained or precomputed.
+
+RG 1.99 Rev. 2 (1988), Position 1.1, Eqs. (2) and (4).
+The shift standard deviation is capped at half the predicted shift
+before combining it with \code{sd_initial} in quadrature.
 }
 \examples{
 # Compute TTS in Celsius
@@ -50,8 +59,8 @@ RG199R2_TTS(cf = 100, fluence = 3e19, output = "TTS",
 RG199R2_TTS(fluence = 5e19, output = "FF")
 
 # Compute Regulatory Margin
-RG199R2_TTS(cf = 80, fluence = 2e19, sd = 17,
-        input_unit = "Fahrenheit", output = "Margin")
+RG199R2_TTS(cf = 80, fluence = 2e19, sd = 17, sd_initial = 10,
+            input_unit = "Fahrenheit", output = "Margin")
 
 }
 \seealso{
